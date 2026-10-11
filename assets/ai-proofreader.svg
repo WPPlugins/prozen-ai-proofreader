@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+ <path d="m0 0h20v20h-20z" fill="none"/>
+ <path d="m4 13 5 5 9-8-1-1-8 6-4-3z"/>
+ <g transform="scale(1.09 .921)" stroke="#000" stroke-linecap="round" stroke-linejoin="bevel" stroke-width=".3" style="paint-order:markers fill stroke" aria-label="AI">
+  <path d="m8.61 10.5-0.98-2.52h-3.23l-0.969 2.52h-1.04l3.18-8.17h0.923l3.17 8.17zm-2.2-5.89q-0.0342-0.0912-0.114-0.331t-0.16-0.49q-0.0684-0.262-0.114-0.399-0.0798 0.353-0.182 0.695-0.103 0.331-0.171 0.524l-0.923 2.46h2.58z"/>
+  <path d="m13.1 10.5h-2.94v-0.593l0.957-0.217v-6.51l-0.957-0.228v-0.593h2.94v0.593l-0.957 0.228v6.51l0.957 0.217z"/>
+ </g>
+</svg>
