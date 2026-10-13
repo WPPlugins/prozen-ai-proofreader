@@ -2,20 +2,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Prozen AI Proofreader 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/prozen-ai-proofreader\n"
-"POT-Creation-Date: 2026-10-08T08:26:07+00:00\n"
-"PO-Revision-Date: 2026-10-12 00:37+0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: ru_RU\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-08T08:26:07+00:00\n"
+"PO-Revision-Date: 2026-10-12 00:37+0300\n"
+"Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Poedit 3.4.2\n"
 "X-Domain: prozen-ai-proofreader\n"
 
 #. Plugin Name of the plugin
-#: prozen-ai-proofreader.php includes/settings.php:171
+#: prozen-ai-proofreader.php
+#: includes/settings.php:171
 #: includes/settings.php:172
 msgid "Prozen AI Proofreader"
 msgstr "Продзен — ИИ-корректор"
@@ -40,7 +41,8 @@ msgid "API mode is not configured."
 msgstr "Режим API не настроен."
 
 #. translators: %s: technical error message
-#: includes/proofread.php:127 includes/proofread.php:185
+#: includes/proofread.php:127
+#: includes/proofread.php:185
 #, php-format
 msgid "Could not connect to the AI server: %s"
 msgstr "Не удалось подключиться к серверу ИИ: %s"
@@ -82,7 +84,8 @@ msgstr[0] "Найдена %d модель."
 msgstr[1] "Найдено %d модели."
 msgstr[2] "Найдено %d моделей."
 
-#: includes/proofread.php:255 assets/editor.js:1013
+#: includes/proofread.php:255
+#: assets/editor.js:1016
 msgid "There is no text to check."
 msgstr "Нет текста для проверки."
 
@@ -244,7 +247,8 @@ msgstr "неоднозначное совпадение в контексте"
 msgid "original text not found"
 msgstr "исходный текст не найден"
 
-#: assets/editor.js:380 assets/editor.js:399
+#: assets/editor.js:380
+#: assets/editor.js:399
 msgid "repeated text, context mismatch"
 msgstr "повторяющийся текст, контекст не совпадает"
 
@@ -274,11 +278,13 @@ msgstr "слишком длинно (обнаружен рерайтинг)"
 
 #. translators: %s: fix type name
 #: assets/editor.js:570
+#, js-format
 msgid "unsupported fix type: %s"
 msgstr "неподдерживаемый тип правки: %s"
 
 #. translators: %s: block reference label
 #: assets/editor.js:576
+#, js-format
 msgid "block %s not found or modified"
 msgstr "блок %s не найден или изменён"
 
@@ -286,168 +292,179 @@ msgstr "блок %s не найден или изменён"
 msgid "spacing issue"
 msgstr "проблема с пробелами"
 
-#: assets/editor.js:654
+#: assets/editor.js:657
 msgid "deletes text (review before applying)"
 msgstr "удаляет текст (проверьте перед применением)"
 
-#: assets/editor.js:656
+#: assets/editor.js:659
 msgid "significant change (review carefully)"
 msgstr "значительное изменение (проверьте внимательно)"
 
 #. translators: %s: reason why fix must be applied manually
-#: assets/editor.js:668
+#: assets/editor.js:671
+#, js-format
 msgid "%s: apply manually"
 msgstr "%s: примените вручную"
 
-#: assets/editor.js:689
+#: assets/editor.js:692
 msgid "overlaps another fix"
 msgstr "перекрывает другую правку"
 
-#: assets/editor.js:736
+#: assets/editor.js:739
 msgid "block changed"
 msgstr "блок изменён"
 
-#: assets/editor.js:737
+#: assets/editor.js:740
 msgid "text does not match"
 msgstr "текст не совпадает"
 
-#: assets/editor.js:975
+#: assets/editor.js:978
 msgid "Could not copy to the clipboard."
 msgstr "Не удалось скопировать в буфер обмена."
 
-#: assets/editor.js:987
+#: assets/editor.js:990
 msgid "invalid format (skipped)"
 msgstr "неверный формат (пропущено)"
 
 #. translators: 1: number of valid fixes, 2: number of invalid skipped items
-#: assets/editor.js:990
+#: assets/editor.js:993
+#, js-format
 msgid "Parsed %1$d fixes (%2$d invalid items skipped)."
 msgstr "Распознано правок: %1$d (пропущено некорректных: %2$d)."
 
-#: assets/editor.js:993
+#: assets/editor.js:996
 msgid "Post modified after export. Fixes for changed blocks will be skipped."
 msgstr "Запись была изменена после экспорта. Правки для изменённых блоков будут пропущены."
 
-#: assets/editor.js:995
+#: assets/editor.js:998
 msgid "No errors found."
 msgstr "Ошибок не найдено."
 
 #. translators: 1: chunk number, 2: error message
-#: assets/editor.js:1036
+#: assets/editor.js:1039
+#, js-format
 msgid "Part %1$d failed: %2$s"
 msgstr "Ошибка в части %1$d: %2$s"
 
-#: assets/editor.js:1044
+#: assets/editor.js:1047
 msgid "Cancelled."
 msgstr "Отменено."
 
 #. translators: %s: technical error message
-#: assets/editor.js:1065
+#: assets/editor.js:1068
+#, js-format
 msgid "Could not read the response: %s"
 msgstr "Не удалось прочитать ответ: %s"
 
-#: assets/editor.js:1073
+#: assets/editor.js:1076
 msgid "Block no longer exists."
 msgstr "Блок больше не существует."
 
-#: assets/editor.js:1078
+#: assets/editor.js:1081
 msgid "Block modified. Please re-run the check."
 msgstr "Блок изменён. Пожалуйста, запустите проверку заново."
 
-#: assets/editor.js:1140
+#: assets/editor.js:1143
+#, js-format
 msgid "Applied %1$d fixes (%2$d failed). Undo with Ctrl+Z."
 msgstr "Применено правок: %1$d (%2$d не удалось применить). Отмена: Ctrl+Z."
 
-#: assets/editor.js:1142
+#: assets/editor.js:1145
+#, js-format
 msgid "Applied %d fixes. Undo with Ctrl+Z."
 msgstr "Применено правок: %d. Отмена: Ctrl+Z."
 
-#: assets/editor.js:1162
+#: assets/editor.js:1165
 msgid "(delete)"
 msgstr "(удалить)"
 
-#: assets/editor.js:1169
+#: assets/editor.js:1172
 msgid "Applied"
 msgstr "Применено"
 
-#: assets/editor.js:1177
+#: assets/editor.js:1180
 msgid "Apply this fix"
 msgstr "Применить эту правку"
 
-#: assets/editor.js:1183
+#: assets/editor.js:1186
 msgid "Show in the editor"
 msgstr "Показать в редакторе"
 
-#: assets/editor.js:1203
+#: assets/editor.js:1206
 msgid "1. Check text"
 msgstr "1. Проверить текст"
 
-#: assets/editor.js:1205
+#: assets/editor.js:1208
 msgid "Check via API"
 msgstr "Проверить через API"
 
-#: assets/editor.js:1206
+#: assets/editor.js:1209
 msgid "Copy for AI chat"
 msgstr "Скопировать для ИИ-чата"
 
 #. translators: 1: current part number, 2: total parts count
-#: assets/editor.js:1210
+#: assets/editor.js:1213
+#, js-format
 msgid "Checking part %1$d of %2$d…"
 msgstr "Проверка части %1$d из %2$d…"
 
-#: assets/editor.js:1211
+#: assets/editor.js:1214
 msgid "Cancel"
 msgstr "Отмена"
 
 #. translators: 1: number of text blocks, 2: total characters count
-#: assets/editor.js:1222
+#: assets/editor.js:1225
+#, js-format
 msgid "Text blocks: %1$d (%2$d characters)"
 msgstr "Текстовых блоков: %1$d (%2$d символов)"
 
-#: assets/editor.js:1224
+#: assets/editor.js:1227
 msgid "Not checked: "
 msgstr "Не проверено: "
 
 #. translators: 1: block name, 2: count of blocks, 3: reason why skipped
-#: assets/editor.js:1226
+#: assets/editor.js:1229
+#, js-format
 msgid "%1$s ×%2$d (%3$s)"
 msgstr "%1$s ×%2$d (%3$s)"
 
-#: assets/editor.js:1227
+#: assets/editor.js:1230
 msgid "All text blocks included."
 msgstr "Все текстовые блоки включены."
 
-#: assets/editor.js:1230
+#: assets/editor.js:1233
 msgid "2. Suggestions"
 msgstr "2. Предложения"
 
-#: assets/editor.js:1214
+#: assets/editor.js:1217
 msgid "Paste AI response"
 msgstr "Вставить ответ ИИ"
 
-#: assets/editor.js:1216
+#: assets/editor.js:1219
 msgid "Review fixes"
 msgstr "Просмотр правок"
 
 #. translators: %d: number of selected fixes
-#: assets/editor.js:1237
+#: assets/editor.js:1240
+#, js-format
 msgid "Apply selected (%d)"
 msgstr "Применить выбранные (%d)"
 
 #. translators: 1: plugin version, 2: build date/time
-#: assets/editor.js:1242
+#: assets/editor.js:1245
+#, js-format
 msgid "Version %1$s (build %2$s)"
 msgstr "Версия %1$s (сборка %2$s)"
 
-#: assets/editor.js:1243
+#: assets/editor.js:1246
 msgid "Open settings"
 msgstr "Открыть настройки"
 
-#: assets/editor.js:975
+#: assets/editor.js:978
 msgid "Copied to clipboard. Paste into your AI chat."
 msgstr "Скопировано в буфер обмена. Вставьте в свой ИИ-чат."
 
-#: assets/editor.js:1233
+#: assets/editor.js:1236
 msgid "Run a check to see suggestions."
 msgstr "Запустите проверку, чтобы увидеть правки."
 
@@ -484,7 +501,7 @@ msgstr "Максимальное время ожидания ответа от �
 msgid "Enable if your hosting cuts off long requests before the AI answers."
 msgstr "Включите если ваш хостинг обрывает долгие запросы до того, как ответит сервер ИИ."
 
-#: assets/editor.js:1038
+#: assets/editor.js:1041
 msgid "Check stopped."
 msgstr "Проверка остановлена."
 

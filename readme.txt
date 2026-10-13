@@ -4,7 +4,7 @@ Tags: proofreading, spellcheck, grammar, ai, gutenberg
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ Your post content can be in any language. The prompt is provided in English beca
 4. AI chat session showing the exported proofreading prompt and structured response format.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fixed: single-letter typo corrections inside a word (e.g. helllo → hello) are no longer treated as text deletions and stay selected by default.
 
 = 1.0.0 =
 * Initial release.

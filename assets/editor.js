@@ -649,10 +649,13 @@
 			it.checked = true;
 
 			// Risky fixes stay in the list but are NOT ticked by default.
+			// A deletion inside a larger word (e.g. helllo -> hello trims to one letter)
+			// is a typo correction, not a text deletion.
+			const isPartialWordDel = it.repl === '' && it.clen > 0 && ( core[ 0 ] < it.cpos || core[ 1 ] > it.cpos + it.clen );
 			let risk = '';
-			if ( it.len > 0 && it.repl === '' ) {
+			if ( it.len > 0 && it.repl === '' && ! isPartialWordDel ) {
 				risk = __( 'deletes text (review before applying)', 'prozen-ai-proofreader' );
-			} else if ( it.clen > 0 && it.repl !== '' && ( ! f.type || f.type === 'spelling' || f.type === 'grammar' ) && similarity( it.shownOld, it.shownNew ) < 0.6 ) {
+			} else if ( it.clen > 0 && ( ! f.type || f.type === 'spelling' || f.type === 'grammar' ) && similarity( it.shownOld, it.shownNew ) < 0.6 ) {
 				risk = __( 'significant change (review carefully)', 'prozen-ai-proofreader' );
 			}
 			if ( risk ) {
