@@ -64,6 +64,18 @@
 		return String( v );
 	}
 
+	// Which kind of target a reference belongs to.
+	function refKind( ref ) {
+		const s = String( ref || '' );
+		if ( 0 === s.indexOf( 'title-' ) ) {
+			return 'title';
+		}
+		if ( 0 === s.indexOf( 'excerpt-' ) ) {
+			return 'excerpt';
+		}
+		return 'block';
+	}
+
 	// Normalization for comparison. String length does NOT change, so indexes match the original.
 	const NORM = { '\u0451': '\u0435', '\u0401': '\u0415', '\u00a0': ' ', '\u202f': ' ', '\u00AB': '"', '\u00BB': '"', '\u201C': '"', '\u201D': '"', '\u201E': '"', '\u2018': "'", '\u2019': "'", '\u2013': '-', '\u2014': '-', '\u2212': '-', '\u2026': '.' };
 	const NORM_RE = new RegExp( '[' + Object.keys( NORM ).join( '' ) + ']', 'g' );
@@ -178,11 +190,29 @@
 	function collect() {
 		const extra = parseExtra( extraValue );
 		const targets = [];
+		const fields = { title: false, excerpt: false };
 		const skipped = {};
 		const addSkip = ( name, why ) => {
 			skipped[ name ] = skipped[ name ] || { why: why, n: 0 };
 			skipped[ name ].n++;
 		};
+
+		// The post title and excerpt are post attributes, not blocks, but they are checked
+		// in the same way and appear in the export with their own labels.
+		const editor = select( 'core/editor' );
+		const addField = ( kind, name, raw, mode ) => {
+			raw = toStr( raw );
+			const text = mode === 'rich' ? richText.create( { html: raw } ).text : raw;
+			if ( ! text.trim() ) {
+				return;
+			}
+			fields[ kind ] = true;
+			targets.push( { kind: kind, clientId: null, name: name, key: null, mode: mode, raw: raw, text: text } );
+		};
+		if ( editor ) {
+			addField( 'title', 'core/post-title', editor.getEditedPostAttribute( 'title' ), 'rich' );
+			addField( 'excerpt', 'core/post-excerpt', editor.getEditedPostAttribute( 'excerpt' ), 'plain' );
+		}
 
 		function walk( blocks ) {
 			blocks.forEach( ( b ) => {
@@ -208,7 +238,7 @@
 						if ( ! text.trim() ) {
 							return;
 						}
-						targets.push( { clientId: b.clientId, name: b.name, key: a.key, mode: mode, raw: raw, text: text } );
+						targets.push( { kind: 'block', clientId: b.clientId, name: b.name, key: a.key, mode: mode, raw: raw, text: text } );
 					} );
 					const hasInner = b.innerBlocks && b.innerBlocks.length;
 					if ( ! attrs.length && ! hasInner && IGNORE_SILENT.indexOf( b.name ) === -1 ) {
@@ -222,12 +252,18 @@
 		}
 		walk( select( 'core/block-editor' ).getBlocks() );
 
-		targets.forEach( ( t, i ) => {
-			t.ref = 'b' + ( i + 1 ) + '-' + hash( t.raw );
+		let blockNo = 0;
+		targets.forEach( ( t ) => {
+			if ( 'block' === t.kind ) {
+				blockNo++;
+				t.ref = 'b' + blockNo + '-' + hash( t.raw );
+			} else {
+				t.ref = t.kind + '-' + hash( t.raw );
+			}
 		} );
 		const docId = hash( targets.map( ( t ) => t.raw ).join( '\u0001' ), 8 );
 		const chars = targets.reduce( ( n, t ) => n + t.text.length, 0 );
-		return { targets: targets, skipped: skipped, docId: docId, chars: chars };
+		return { targets: targets, skipped: skipped, docId: docId, chars: chars, fields: fields };
 	}
 
 	function buildExport( c ) {
@@ -543,6 +579,7 @@
 
 		const items = fixes.map( ( f, i ) => {
 			const it = { id: i, fix: f || {}, status: 'rejected', reason: '', checked: false };
+			it.kind = refKind( f && f.ref );
 			const fail = ( why ) => {
 				it.reason = why;
 				return it;
@@ -572,10 +609,18 @@
 
 			const t = byRef[ f.ref ];
 			if ( ! t ) {
+				it.kind = refKind( f.ref );
+				if ( 'title' === it.kind ) {
+					return fail( __( 'Title not found or modified.', 'prozen-ai-proofreader' ) );
+				}
+				if ( 'excerpt' === it.kind ) {
+					return fail( __( 'Excerpt not found or modified.', 'prozen-ai-proofreader' ) );
+				}
 				/* translators: %s: block reference label */
 				return fail( sprintf( __( 'block %s not found or modified', 'prozen-ai-proofreader' ), f.ref ) );
 			}
 			it.ref = f.ref;
+			it.kind = t.kind || 'block';
 			it.clientId = t.clientId;
 			it.attrKey = t.key;
 			it.mode = t.mode;
@@ -704,7 +749,23 @@
 
 	/* ===================== Applying fixes ===================== */
 
+	// Current raw value of a target (block attribute or post field).
+	function readTargetRaw( kind, clientId, key ) {
+		if ( 'title' === kind || 'excerpt' === kind ) {
+			const editor = select( 'core/editor' );
+			return editor ? toStr( editor.getEditedPostAttribute( kind ) ) : null;
+		}
+		const block = select( 'core/block-editor' ).getBlock( clientId );
+		return block ? toStr( block.attributes[ key ] ) : null;
+	}
+
 	function writeAttr( t, html ) {
+		if ( 'title' === t.kind || 'excerpt' === t.kind ) {
+			const entity = {};
+			entity[ t.kind ] = html;
+			dispatch( 'core/editor' ).editPost( entity );
+			return true;
+		}
 		const cur = select( 'core/block-editor' ).getBlock( t.clientId );
 		if ( ! cur ) {
 			return false;
@@ -732,23 +793,41 @@
 				( groups[ it.ref ] = groups[ it.ref ] || [] ).push( it );
 			}
 		} );
+		const byId = {};
+		items.forEach( ( it ) => {
+			byId[ it.id ] = it;
+		} );
 
 		const result = {};
+		const undo = [];
 		let done = 0;
 		let failed = 0;
-		const blockChanged = __( 'block changed', 'prozen-ai-proofreader' );
+		const changedMsg = ( ref ) => {
+			const kind = refKind( ref );
+			if ( 'title' === kind ) {
+				return __( 'title changed', 'prozen-ai-proofreader' );
+			}
+			if ( 'excerpt' === kind ) {
+				return __( 'excerpt changed', 'prozen-ai-proofreader' );
+			}
+			return __( 'block changed', 'prozen-ai-proofreader' );
+		};
 		const mismatch = __( 'text does not match', 'prozen-ai-proofreader' );
 
 		Object.keys( groups ).forEach( ( ref ) => {
 			const t = byRef[ ref ];
 			const list = groups[ ref ].sort( ( a, b ) => b.pos - a.pos ); // From the end, so offsets stay valid.
 			if ( ! t ) {
+				const changed = changedMsg( ref );
 				list.forEach( ( it ) => {
-					result[ it.id ] = blockChanged;
+					result[ it.id ] = changed;
 					failed++;
 				} );
 				return;
 			}
+
+			const appliedIds = [];
+			let next;
 			if ( t.mode === 'plain' ) {
 				let s = t.raw;
 				list.forEach( ( it ) => {
@@ -759,31 +838,56 @@
 					}
 					s = s.slice( 0, it.pos ) + it.repl + s.slice( it.pos + it.len );
 					result[ it.id ] = 'applied';
-					done++;
+					appliedIds.push( it.id );
 				} );
-				writeAttr( t, s );
+				next = s;
+			} else {
+				let v = richText.create( { html: t.raw } );
+				list.forEach( ( it ) => {
+					if ( v.text.slice( it.pos, it.pos + it.len ) !== it.expect ) {
+						result[ it.id ] = mismatch;
+						failed++;
+						return;
+					}
+					const info = rangeInfo( v, it.pos, it.len );
+					if ( info.manual ) {
+						result[ it.id ] = info.manual;
+						failed++;
+						return;
+					}
+					v = spliceValue( v, it.pos, it.len, it.repl, info.fmt );
+					result[ it.id ] = 'applied';
+					appliedIds.push( it.id );
+				} );
+				next = richText.toHTMLString( { value: v } );
+			}
+
+			if ( ! appliedIds.length ) {
 				return;
 			}
-			let v = richText.create( { html: t.raw } );
-			list.forEach( ( it ) => {
-				if ( v.text.slice( it.pos, it.pos + it.len ) !== it.expect ) {
-					result[ it.id ] = mismatch;
+			if ( writeAttr( t, next ) ) {
+				appliedIds.forEach( () => {
+					done++;
+				} );
+				undo.push( {
+					kind: t.kind,
+					clientId: t.clientId,
+					key: t.key,
+					mode: t.mode,
+					before: t.raw,
+					after: readTargetRaw( t.kind, t.clientId, t.key ),
+					itemIds: appliedIds,
+					reasons: appliedIds.map( ( id ) => ( byId[ id ] ? byId[ id ].reason : '' ) ),
+				} );
+			} else {
+				const changed = changedMsg( ref );
+				appliedIds.forEach( ( id ) => {
+					result[ id ] = changed;
 					failed++;
-					return;
-				}
-				const info = rangeInfo( v, it.pos, it.len );
-				if ( info.manual ) {
-					result[ it.id ] = info.manual;
-					failed++;
-					return;
-				}
-				v = spliceValue( v, it.pos, it.len, it.repl, info.fmt );
-				result[ it.id ] = 'applied';
-				done++;
-			} );
-			writeAttr( t, richText.toHTMLString( { value: v } ) );
+				} );
+			}
 		} );
-		return { done: done, failed: failed, result: result };
+		return { done: done, failed: failed, result: result, undo: undo };
 	}
 
 	/* ===================== API mode: splitting into parts ===================== */
@@ -927,6 +1031,105 @@
 		}
 	}
 
+	// The post title field (a rich-text h1 in current WordPress versions, a textarea in older ones).
+	function findTitleField() {
+		return canvasDocument().querySelector( '.wp-block-post-title, .editor-post-title__input, .editor-post-title textarea' );
+	}
+
+	// The excerpt field in the document sidebar. Prefer a visible copy: a popover may keep a hidden one in the DOM.
+	function findExcerptField() {
+		const list = document.querySelectorAll( '.editor-post-excerpt__textarea, #editor-post-excerpt__textarea, .editor-post-excerpt textarea, .edit-post-post-excerpt textarea' );
+		for ( let i = 0; i < list.length; i++ ) {
+			if ( fieldVisible( list[ i ] ) ) {
+				return list[ i ];
+			}
+		}
+		return list.length ? list[ 0 ] : null;
+	}
+
+	// Show the Excerpt panel in the document sidebar before looking for its field.
+	function openExcerptPanel() {
+		try {
+			const sidebar = dispatch( 'core/edit-post' );
+			if ( sidebar && sidebar.openGeneralSidebar ) {
+				sidebar.openGeneralSidebar( 'edit-post/document' );
+			}
+		} catch ( e ) {
+			// The sidebar API is not available; continue with the panel and field lookup.
+		}
+
+		// WordPress 6.7+ keeps panel state in the editor store, older versions in edit-post.
+		const toggle = ( storeName ) => {
+			try {
+				const state = select( storeName );
+				const actions = dispatch( storeName );
+				if ( ! state || ! actions || ! state.isEditorPanelOpened || ! actions.toggleEditorPanelOpened ) {
+					return false;
+				}
+				if ( ! state.isEditorPanelOpened( 'post-excerpt' ) ) {
+					actions.toggleEditorPanelOpened( 'post-excerpt' );
+				}
+				return true;
+			} catch ( e ) {
+				return false;
+			}
+		};
+		if ( ! toggle( 'core/editor' ) ) {
+			toggle( 'core/edit-post' );
+		}
+	}
+
+	// Is the field rendered and visible (a collapsed panel may keep it in the DOM)?
+	function fieldVisible( el ) {
+		return !! el && ( el.offsetParent !== null || el.getClientRects().length > 0 );
+	}
+
+	// Select a character range in a textarea or in a contenteditable element.
+	function selectRangeInElement( el, start, end ) {
+		if ( ( el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ) && typeof el.setSelectionRange === 'function' ) {
+			el.setSelectionRange( start, end );
+			return true;
+		}
+		const doc = el.ownerDocument || document;
+		const walker = doc.createTreeWalker( el, 4 ); // NodeFilter.SHOW_TEXT
+		let pos = 0;
+		let startNode = null;
+		let endNode = null;
+		let startOffset = 0;
+		let endOffset = 0;
+		let node;
+		while ( ( node = walker.nextNode() ) ) {
+			const len = node.nodeValue.length;
+			if ( ! startNode && start <= pos + len ) {
+				startNode = node;
+				startOffset = Math.max( 0, start - pos );
+			}
+			if ( ! endNode && end <= pos + len ) {
+				endNode = node;
+				endOffset = Math.max( 0, end - pos );
+				break;
+			}
+			pos += len;
+		}
+		if ( ! startNode ) {
+			return false;
+		}
+		if ( ! endNode ) {
+			endNode = startNode;
+			endOffset = startNode.nodeValue.length;
+		}
+		const range = doc.createRange();
+		range.setStart( startNode, Math.min( startOffset, startNode.nodeValue.length ) );
+		range.setEnd( endNode, Math.min( endOffset, endNode.nodeValue.length ) );
+		const sel = doc.getSelection ? doc.getSelection() : window.getSelection();
+		if ( ! sel ) {
+			return false;
+		}
+		sel.removeAllRanges();
+		sel.addRange( range );
+		return true;
+	}
+
 	/* ===================== Icon ===================== */
 
 	// Sidebar icon (source file: assets/ai-proofreader.svg). It is drawn with currentColor,
@@ -948,6 +1151,7 @@
 		row: { borderBottom: '1px solid #ddd', padding: '8px 0' },
 		del: { color: '#b32d2e', textDecoration: 'line-through' },
 		ins: { color: '#007017', fontWeight: 600 },
+		tag: { display: 'inline-block', marginRight: 6, padding: '0 4px', borderRadius: 2, background: '#f0f0f0', color: '#50575e', fontSize: 11, fontWeight: 500, verticalAlign: '1px' },
 		btnRow: { margin: '8px 0' },
 		btnPair: { display: 'flex', gap: 8, margin: '8px 0' },
 		btn: { flex: 1, justifyContent: 'center', textAlign: 'center', height: 'auto', minHeight: 36, whiteSpace: 'normal', lineHeight: 1.3 },
@@ -966,11 +1170,22 @@
 		const jumpToken = useRef( 0 );
 		const [ activeId, setActiveId ] = useState( null );
 		const [ jumpMsg, setJumpMsg ] = useState( '' );
+		const [ undoState, setUndoState ] = useState( null );
+
+		function presentReport( c ) {
+			setReport( {
+				n: c.targets.filter( ( t ) => 'block' === t.kind ).length,
+				chars: c.chars,
+				skipped: c.skipped,
+				docId: c.docId,
+				fields: c.fields,
+			} );
+		}
 
 		async function onExport() {
 			const c = collect();
 			const ok = await copyText( buildExport( c ) );
-			setReport( { n: c.targets.length, chars: c.chars, skipped: c.skipped, docId: c.docId } );
+			presentReport( c );
 			setShowManual( true );
 			setInputError( '' );
 			notice(
@@ -981,6 +1196,7 @@
 
 		// Shows the list of fixes (shared by manual and API modes).
 		function present( json, c, notes ) {
+			setUndoState( null );
 			const list = analyze( json, c );
 			const msgs = notes ? notes.slice() : [];
 			const broken = json.broken || [];
@@ -1005,8 +1221,9 @@
 		}
 
 		async function onApi() {
+			setUndoState( null );
 			const c = collect();
-			setReport( { n: c.targets.length, chars: c.chars, skipped: c.skipped, docId: c.docId } );
+			presentReport( c );
 			setShowManual( false );
 			setInputError( '' );
 			setMsg( '' );
@@ -1058,6 +1275,7 @@
 		}
 
 		function onCheck() {
+			setUndoState( null );
 			setInputError( '' );
 			setMsg( '' );
 			try {
@@ -1069,20 +1287,101 @@
 			}
 		}
 
-		// Click on a fix: select the block, select the word and scroll to it.
-		function jumpTo( it ) {
-			const block = select( 'core/block-editor' ).getBlock( it.clientId );
-			if ( ! block ) {
-				setJumpMsg( __( 'Block no longer exists.', 'prozen-ai-proofreader' ) );
+		// Current raw value of the target (block attribute or post field).
+		function readTarget( it ) {
+			return readTargetRaw( it.kind, it.clientId, it.attrKey );
+		}
+
+		// Focus the title field and select the word. For the excerpt, just open the
+		// Excerpt panel: the sidebar shows only a few lines, so highlighting is useless.
+		function jumpToField( it, raw ) {
+			const token = ++jumpToken.current;
+
+			if ( it.kind === 'excerpt' ) {
+				openExcerptPanel();
+				let attempt = 0;
+				const reveal = () => {
+					if ( token !== jumpToken.current ) {
+						return;
+					}
+					const target = findExcerptField();
+					if ( ! fieldVisible( target ) ) {
+						attempt++;
+						if ( attempt < 6 ) {
+							window.setTimeout( reveal, 100 );
+						} else {
+							setJumpMsg( __( 'Could not find the excerpt field.', 'prozen-ai-proofreader' ) );
+						}
+						return;
+					}
+					if ( target.scrollIntoView ) {
+						target.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+					}
+				};
+				window.setTimeout( reveal, 80 );
 				return;
 			}
-			const raw = toStr( block.attributes[ it.attrKey ] );
+
+			const text = richText.create( { html: raw } ).text;
+			const cs = typeof it.cpos === 'number' ? it.cpos : it.pos;
+			const cl = typeof it.clen === 'number' ? it.clen : it.len;
+			const range = typeof cs === 'number' ? expandToWords( text, cs, cs + cl ) : null;
+
+			let attempt = 0;
+			const tryFocus = () => {
+				if ( token !== jumpToken.current ) {
+					return;
+				}
+				const target = findTitleField();
+				if ( ! fieldVisible( target ) ) {
+					attempt++;
+					if ( attempt < 6 ) {
+						window.setTimeout( tryFocus, 100 );
+					} else {
+						setJumpMsg( __( 'Could not find the title field.', 'prozen-ai-proofreader' ) );
+					}
+					return;
+				}
+				target.focus( { preventScroll: true } );
+				if ( range ) {
+					selectRangeInElement( target, range[ 0 ], range[ 1 ] );
+				}
+				if ( target.scrollIntoView ) {
+					target.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+				}
+			};
+			window.setTimeout( tryFocus, 80 );
+		}
+
+		// Click on a fix: jump to the target. Blocks and the title select the word;
+		// the excerpt only opens its panel.
+		function jumpTo( it ) {
+			const kind = it.kind || 'block';
+			const raw = readTarget( it );
+			if ( raw === null ) {
+				setJumpMsg(
+					'title' === kind
+						? __( 'Title no longer exists.', 'prozen-ai-proofreader' )
+						: ( 'excerpt' === kind ? __( 'Excerpt no longer exists.', 'prozen-ai-proofreader' ) : __( 'Block no longer exists.', 'prozen-ai-proofreader' ) )
+				);
+				return;
+			}
 			if ( hash( raw ) !== String( it.ref ).split( '-' )[ 1 ] ) {
-				setJumpMsg( __( 'Block modified. Please re-run the check.', 'prozen-ai-proofreader' ) );
+				setJumpMsg(
+					'title' === kind
+						? __( 'Title modified. Please re-run the check.', 'prozen-ai-proofreader' )
+						: ( 'excerpt' === kind ? __( 'Excerpt modified. Please re-run the check.', 'prozen-ai-proofreader' ) : __( 'Block modified. Please re-run the check.', 'prozen-ai-proofreader' ) )
+				);
 				return;
 			}
 			setJumpMsg( '' );
 			setActiveId( it.id );
+
+			if ( 'title' === kind || 'excerpt' === kind ) {
+				jumpToField( it, raw );
+				return;
+			}
+
 			const actions = dispatch( 'core/block-editor' );
 			let range = null;
 			if ( it.mode === 'rich' ) {
@@ -1138,12 +1437,52 @@
 				}
 				return Object.assign( {}, it, { status: 'rejected', checked: false, reason: res } );
 			} ) );
-			/* translators: 1: number of applied fixes, 2: number of failed fixes */
-			const applyMsg = r.failed
-				? sprintf( __( 'Applied %1$d fixes (%2$d failed). Undo with Ctrl+Z.', 'prozen-ai-proofreader' ), r.done, r.failed )
-				/* translators: %d: number of applied fixes */
-				: sprintf( __( 'Applied %d fixes. Undo with Ctrl+Z.', 'prozen-ai-proofreader' ), r.done );
+			if ( r.done > 0 ) {
+				setUndoState( r.undo );
+			}
+			let applyMsg;
+			if ( r.done ) {
+				applyMsg = r.failed
+					/* translators: 1: number of applied fixes, 2: number of failed fixes */
+					? sprintf( __( 'Applied %1$d fixes (%2$d failed). Use Undo to revert.', 'prozen-ai-proofreader' ), r.done, r.failed )
+					/* translators: %d: number of applied fixes */
+					: sprintf( __( 'Applied %d fixes. Use Undo to revert.', 'prozen-ai-proofreader' ), r.done );
+			} else if ( r.failed ) {
+				/* translators: %d: number of failed fixes */
+				applyMsg = sprintf( __( 'No fixes applied (%d failed).', 'prozen-ai-proofreader' ), r.failed );
+			} else {
+				applyMsg = __( 'No fixes applied.', 'prozen-ai-proofreader' );
+			}
 			notice( r.failed ? 'warning' : 'success', applyMsg );
+		}
+
+		// Restore the exact values from before the last applied batch.
+		function onUndo() {
+			if ( ! undoState || ! undoState.length ) {
+				return;
+			}
+			for ( let i = 0; i < undoState.length; i++ ) {
+				const e = undoState[ i ];
+				const current = readTargetRaw( e.kind, e.clientId, e.key );
+				if ( current === null || current !== e.after ) {
+					setUndoState( null );
+					notice( 'warning', __( 'Could not undo: the text changed after applying.', 'prozen-ai-proofreader' ) );
+					return;
+				}
+			}
+			const ids = {};
+			const reasons = {};
+			undoState.forEach( ( e ) => {
+				e.itemIds.forEach( ( id, i ) => {
+					ids[ id ] = true;
+					reasons[ id ] = e.reasons && typeof e.reasons[ i ] === 'string' ? e.reasons[ i ] : '';
+				} );
+				writeAttr( { kind: e.kind, clientId: e.clientId, key: e.key, mode: e.mode }, e.before );
+			} );
+			setItems( items.map( ( it ) => ( ids[ it.id ] ? Object.assign( {}, it, { status: 'ok', checked: true, reason: reasons[ it.id ] || '' } ) : it ) ) );
+			setUndoState( null );
+			setJumpMsg( '' );
+			notice( 'success', __( 'Last changes undone.', 'prozen-ai-proofreader' ) );
 		}
 
 		const selected = items ? items.filter( ( it ) => it.checked && it.status === 'ok' ).length : 0;
@@ -1159,7 +1498,11 @@
 			const hasReal = typeof it.shownOld === 'string';
 			const shownOld = hasReal ? it.shownOld : ( f.original || '?' );
 			const shownNew = hasReal ? it.shownNew : f.replacement;
+			const source = it.kind === 'title'
+				? __( 'Title', 'prozen-ai-proofreader' )
+				: ( it.kind === 'excerpt' ? __( 'Excerpt', 'prozen-ai-proofreader' ) : '' );
 			const head = el( 'div', null,
+				source ? el( 'span', { style: S.tag }, source ) : null,
 				el( 'span', { style: S.del }, shownOld ),
 				' \u2192 ',
 				shownNew ? el( 'span', { style: S.ins }, shownNew ) : el( 'em', { style: S.ins }, __( '(delete)', 'prozen-ai-proofreader' ) )
@@ -1174,7 +1517,7 @@
 				state = el( 'div', { style: Object.assign( {}, S.small, { color: it.status === 'ok' ? '#996800' : '#b32d2e' } ) }, it.reason );
 			}
 
-			const canJump = !! it.clientId && it.status !== 'applied';
+			const canJump = !! it.ref && it.status !== 'applied';
 			const active = canJump && activeId === it.id;
 			const left = it.status === 'ok'
 				? el( 'input', { type: 'checkbox', checked: it.checked, onChange: () => toggle( it.id ), 'aria-label': __( 'Apply this fix', 'prozen-ai-proofreader' ), style: { margin: '2px 8px 0 0', flexShrink: 0 } } )
@@ -1223,6 +1566,13 @@
 				report && el( 'div', { style: { marginTop: 8 } },
 					/* translators: 1: number of text blocks, 2: total characters count */
 					el( 'div', { style: S.small }, sprintf( __( 'Text blocks: %1$d (%2$d characters)', 'prozen-ai-proofreader' ), report.n, report.chars ) ),
+					( report.fields && ( report.fields.title || report.fields.excerpt ) ) ? el( 'div', { style: S.small },
+						/* translators: %s: comma-separated list of checked fields (title, excerpt) */
+						sprintf( __( 'Also checked: %s.', 'prozen-ai-proofreader' ), [
+							report.fields.title ? __( 'title', 'prozen-ai-proofreader' ) : '',
+							report.fields.excerpt ? __( 'excerpt', 'prozen-ai-proofreader' ) : '',
+						].filter( Boolean ).join( ', ' ) )
+					) : null,
 					skippedNames.length ? el( 'div', { style: S.small },
 						el( 'strong', null, __( 'Not checked: ', 'prozen-ai-proofreader' ) ),
 						/* translators: 1: block name, 2: count of blocks, 3: reason why skipped */
@@ -1235,9 +1585,10 @@
 				jumpMsg && el( 'div', { style: Object.assign( {}, S.small, { color: '#b32d2e', marginBottom: 8 } ) }, jumpMsg ),
 				! items && ! msg && el( 'div', { style: S.small }, __( 'Run a check to see suggestions.', 'prozen-ai-proofreader' ) ),
 				items && items.map( renderItem ),
-				items && items.length > 0 && el( 'div', { style: S.btnRow },
+				items && items.length > 0 && el( 'div', { style: S.btnPair },
 					/* translators: %d: number of selected fixes */
-					el( Button, { variant: 'primary', onClick: onApply, disabled: ! selected || !! busy }, sprintf( __( 'Apply selected (%d)', 'prozen-ai-proofreader' ), selected ) )
+					el( Button, { variant: 'primary', onClick: onApply, disabled: ! selected || !! busy }, sprintf( __( 'Apply selected (%d)', 'prozen-ai-proofreader' ), selected ) ),
+					undoState && undoState.length ? el( Button, { variant: 'secondary', onClick: onUndo, disabled: !! busy, title: __( 'Undo the last applied fixes', 'prozen-ai-proofreader' ) }, __( 'Undo', 'prozen-ai-proofreader' ) ) : null
 				)
 			),
 			( config.version || settingsUrl ) && el( 'div', { style: Object.assign( {}, S.small, { padding: '8px 16px' } ) },

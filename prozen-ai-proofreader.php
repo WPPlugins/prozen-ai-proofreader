@@ -3,7 +3,7 @@
  * Plugin Name:       Prozen AI Proofreader
  * Plugin URI:        https://prozen.ru/prozen-ai-proofreader
  * Description:       Proofread posts directly in WordPress with any AI chat or an OpenAI-compatible API. You approve every fix — formatting and links stay intact.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Igor Torkhov
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PROZEN_AIP_VERSION', '1.0.1' );
+define( 'PROZEN_AIP_VERSION', '1.0.2' );
 define( 'PROZEN_AIP_FILE', __FILE__ );
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/settings.php';

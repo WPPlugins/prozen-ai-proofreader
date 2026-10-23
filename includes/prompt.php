@@ -21,8 +21,9 @@ function prozen_aip_default_general_prompt() {
 		array(
 			'You are a meticulous, careful proofreader. Find ONLY real errors and return point fixes.',
 			'Fix: spelling and typos, punctuation, grammar (agreement, cases, extra or missing words), and from style only the gross: a word repeated twice in a row, obvious tautology, wrong word usage.',
-			'Do NOT: rewrite sentences; change style, tone, word order, vocabulary, terms, names, titles, quotes, numbers, links or code; touch unfamiliar words, abbreviations, brand names, identifiers and codes (if a word looks unfamiliar, assume it is correct).',
+			'Do NOT: rewrite sentences; change style, tone, word order, vocabulary, terms, names, titles of works, quotes, numbers, links or code; touch unfamiliar words, abbreviations, brand names, identifiers and codes (if a word looks unfamiliar, assume it is correct).',
 			'Delete a word only if it is an obvious accidental duplicate. If in doubt, leave it alone.',
+			'Treat the post title and excerpt as headings or short summaries, not as sentences: do not add a final period or turn them into full sentences, and change capitalization only when it is clearly a mistake.',
 			'Work in the language of the text.',
 		)
 	);
@@ -163,7 +164,7 @@ function prozen_aip_format_instructions( $mode ) {
 
 	if ( 'schema' === $mode ) {
 		return 'Return JSON only. For every error add an item to "fixes" with these fields: '
-			. 'ref (the block label without brackets, exactly as given); '
+			. 'ref (the text fragment label without brackets, exactly as given; for example b7-3f9a, title-3f9a); '
 			. 'original (ONLY the word or words that must change, copied character by character from the text; if one word is wrong, this is that single word and never the whole phrase); '
 			. 'replacement (the corrected fragment; empty only to delete an accidental duplicate); '
 			. 'context (4-8 words around the error that include the original, copied character by character: the neighbouring words belong here, not into original); '
@@ -194,7 +195,7 @@ function prozen_aip_format_instructions( $mode ) {
 	$rules = array_merge(
 		$rules,
 		array(
-			'ref: the block label without the [[ ]] brackets, exactly as in the text.',
+			'ref: the fragment label without the [[ ]] brackets, exactly as in the text.',
 			'type: spelling, grammar, punctuation or obvious_style.',
 			'OLD: ONLY the word or words that must change, copied from the text CHARACTER BY CHARACTER. If one word is wrong, OLD is that single word: the neighbouring words belong to CTX, never to OLD. For a missing comma, include the neighbouring word in OLD.',
 			'Report only errors that really exist in the text. Never invent, reconstruct or guess a fragment that is not there.',
@@ -219,7 +220,8 @@ function prozen_aip_format_instructions( $mode ) {
 function prozen_aip_build_prompt( $mode ) {
 	$parts   = array();
 	$parts[] = prozen_aip_get_general_prompt();
-	$parts[] = 'The article is split into blocks; each block starts with a label like [[b7-3f9a]]. A long block may arrive in several parts, each starting with the same label; treat them as one continuous text.';
+	$parts[] = 'The article is split into text fragments; each fragment starts with a label like [[b7-3f9a]]. A label that starts with title- marks the post title, and a label that starts with excerpt- marks the post excerpt. A long fragment may arrive in several parts, each starting with the same label; treat them as one continuous text.';
+	$parts[] = 'For the post title and excerpt, do not add a final period, do not turn them into full sentences, and change capitalization only when it is clearly a mistake.';
 
 	$language = prozen_aip_get_language_prompt();
 	if ( '' !== $language ) {

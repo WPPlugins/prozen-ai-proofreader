@@ -4,7 +4,7 @@ Tags: proofreading, spellcheck, grammar, ai, gutenberg
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,19 +24,20 @@ You maintain full control: review each suggested correction side-by-side, jump s
 ### Key Highlights
 
 * **Surgical precision:** Targets only genuine errors (spelling, grammar, punctuation). Broad rewriting and stylistic overhauls are strictly blocked.
+* **Title and excerpt included:** Proofreads the post title and excerpt along with the body text, with the same strict rules.
 * **Formatting stays intact:** Hyperlinks, bold, italics, quotes, and block styling are preserved. Corrected words remain seamlessly within their existing links.
-* **Interactive navigation:** Click any suggestion in the sidebar to automatically scroll the editor and select the target word in context.
+* **Interactive navigation:** Click any suggestion in the sidebar to jump to the corresponding text. The post title is selected in place; excerpt fixes open the Excerpt panel.
 * **Visual diff:** Changes are presented as intuitive "original → suggested" comparisons with individual checkboxes.
 * **Protected terms:** Designate custom terms, brand names, product SKUs, and technical acronyms that the AI is forbidden to modify.
-* **Full undo support:** Every applied change integrates with standard WordPress history and can be instantly reverted with `Ctrl+Z`.
+* **Undo built in:** Revert the last applied batch with the **Undo** button next to **Apply selected**, or use standard WordPress history.
 * **Zero lock-in & privacy-first:** No proprietary intermediary servers. You decide exactly where your content is processed.
 
 == How It Works ==
 
 1. Open the **Prozen AI Proofreader** sidebar in the editor.
 2. Click **"Copy for AI chat"** (or **"Check via API"** if configured).
-3. Review the suggestions in the sidebar. Click any item to jump directly to that word in your text.
-4. Select the fixes you wish to accept and click **"Apply selected"**.
+3. Review the suggestions in the sidebar. Click any item to jump directly to that text in the editor.
+4. Select the fixes you wish to accept and click **"Apply selected"**. Use **Undo** next to it to restore the last applied batch.
 
 In API mode, longer articles are processed in manageable parts with an active progress indicator and Cancel button, ensuring reliability even with slower local hardware.
 
@@ -113,6 +114,10 @@ Your post content can be in any language. The prompt is provided in English beca
 4. AI chat session showing the exported proofreading prompt and structured response format.
 
 == Changelog ==
+
+= 1.0.2 =
+* Added: proofreading of the post title and excerpt, including jump-to-fix navigation and automatic opening of the Excerpt panel.
+* Added: an Undo button that reverts the last applied batch of fixes.
 
 = 1.0.1 =
 * Fixed: single-letter typo corrections inside a word (e.g. helllo → hello) are no longer treated as text deletions and stay selected by default.

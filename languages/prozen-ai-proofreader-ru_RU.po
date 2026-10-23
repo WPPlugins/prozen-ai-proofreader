@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-10-08T08:26:07+00:00\n"
-"PO-Revision-Date: 2026-10-12 00:37+0300\n"
+"PO-Revision-Date: 2026-10-19 23:45+0300\n"
 "Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Poedit 3.4.2\n"
@@ -85,7 +85,7 @@ msgstr[1] "Найдено %d модели."
 msgstr[2] "Найдено %d моделей."
 
 #: includes/proofread.php:255
-#: assets/editor.js:1016
+#: assets/editor.js:1233
 msgid "There is no text to check."
 msgstr "Нет текста для проверки."
 
@@ -227,244 +227,234 @@ msgstr "Дополнительные атрибуты блоков"
 msgid "Specify text attributes for custom blocks. Format: block-name: attribute1, attribute2 (one per line)."
 msgstr "Укажите текстовые атрибуты для нестандартных блоков. Формат: block-name: attribute1, attribute2 (по одному на строку)."
 
-#: assets/editor.js:190
+#: assets/editor.js:220
 msgid "excluded"
 msgstr "исключено"
 
-#: assets/editor.js:215
+#: assets/editor.js:245
 msgid "no text attributes"
 msgstr "нет текстовых атрибутов"
 
-#: assets/editor.js:287
+#: assets/editor.js:323
 msgid "Neither the ⟦FIX⟧ format nor JSON was found in the text."
 msgstr "В тексте не найден ни формат ⟦FIX⟧, ни JSON."
 
-#: assets/editor.js:383
+#: assets/editor.js:419
 msgid "ambiguous match in context"
 msgstr "неоднозначное совпадение в контексте"
 
-#: assets/editor.js:391
+#: assets/editor.js:427
 msgid "original text not found"
 msgstr "исходный текст не найден"
 
-#: assets/editor.js:380
-#: assets/editor.js:399
+#: assets/editor.js:416
+#: assets/editor.js:435
 msgid "repeated text, context mismatch"
 msgstr "повторяющийся текст, контекст не совпадает"
 
-#: assets/editor.js:404
+#: assets/editor.js:440
 msgid "approximate context match"
 msgstr "приблизительное совпадение контекста"
 
-#: assets/editor.js:455
+#: assets/editor.js:491
 msgid "embedded object inside fragment"
 msgstr "встроенный объект внутри фрагмента"
 
-#: assets/editor.js:458
+#: assets/editor.js:494
 msgid "crosses link/style boundary (apply manually)"
 msgstr "пересекает границы ссылки/стиля (примените вручную)"
 
-#: assets/editor.js:557
+#: assets/editor.js:594
 msgid "missing required fields"
 msgstr "отсутствуют обязательные поля"
 
-#: assets/editor.js:560
+#: assets/editor.js:597
 msgid "original is empty"
 msgstr "исходный текст пуст"
 
-#: assets/editor.js:566
+#: assets/editor.js:603
 msgid "too long (rewriting detected)"
 msgstr "слишком длинно (обнаружен рерайтинг)"
 
 #. translators: %s: fix type name
-#: assets/editor.js:570
+#: assets/editor.js:607
 #, js-format
 msgid "unsupported fix type: %s"
 msgstr "неподдерживаемый тип правки: %s"
 
 #. translators: %s: block reference label
-#: assets/editor.js:576
+#: assets/editor.js:620
 #, js-format
 msgid "block %s not found or modified"
 msgstr "блок %s не найден или изменён"
 
-#: assets/editor.js:615
+#: assets/editor.js:660
 msgid "spacing issue"
 msgstr "проблема с пробелами"
 
-#: assets/editor.js:657
+#: assets/editor.js:702
 msgid "deletes text (review before applying)"
 msgstr "удаляет текст (проверьте перед применением)"
 
-#: assets/editor.js:659
+#: assets/editor.js:704
 msgid "significant change (review carefully)"
 msgstr "значительное изменение (проверьте внимательно)"
 
 #. translators: %s: reason why fix must be applied manually
-#: assets/editor.js:671
+#: assets/editor.js:716
 #, js-format
 msgid "%s: apply manually"
 msgstr "%s: примените вручную"
 
-#: assets/editor.js:692
+#: assets/editor.js:737
 msgid "overlaps another fix"
 msgstr "перекрывает другую правку"
 
-#: assets/editor.js:739
+#: assets/editor.js:813
 msgid "block changed"
 msgstr "блок изменён"
 
-#: assets/editor.js:740
+#: assets/editor.js:815
 msgid "text does not match"
 msgstr "текст не совпадает"
 
-#: assets/editor.js:978
+#: assets/editor.js:1193
 msgid "Could not copy to the clipboard."
 msgstr "Не удалось скопировать в буфер обмена."
 
-#: assets/editor.js:990
+#: assets/editor.js:1206
 msgid "invalid format (skipped)"
 msgstr "неверный формат (пропущено)"
 
 #. translators: 1: number of valid fixes, 2: number of invalid skipped items
-#: assets/editor.js:993
+#: assets/editor.js:1209
 #, js-format
 msgid "Parsed %1$d fixes (%2$d invalid items skipped)."
 msgstr "Распознано правок: %1$d (пропущено некорректных: %2$d)."
 
-#: assets/editor.js:996
+#: assets/editor.js:1212
 msgid "Post modified after export. Fixes for changed blocks will be skipped."
 msgstr "Запись была изменена после экспорта. Правки для изменённых блоков будут пропущены."
 
-#: assets/editor.js:998
+#: assets/editor.js:1214
 msgid "No errors found."
 msgstr "Ошибок не найдено."
 
 #. translators: 1: chunk number, 2: error message
-#: assets/editor.js:1039
+#: assets/editor.js:1256
 #, js-format
 msgid "Part %1$d failed: %2$s"
 msgstr "Ошибка в части %1$d: %2$s"
 
-#: assets/editor.js:1047
+#: assets/editor.js:1264
 msgid "Cancelled."
 msgstr "Отменено."
 
 #. translators: %s: technical error message
-#: assets/editor.js:1068
+#: assets/editor.js:1286
 #, js-format
 msgid "Could not read the response: %s"
 msgstr "Не удалось прочитать ответ: %s"
 
-#: assets/editor.js:1076
+#: assets/editor.js:1365
 msgid "Block no longer exists."
 msgstr "Блок больше не существует."
 
-#: assets/editor.js:1081
+#: assets/editor.js:1373
 msgid "Block modified. Please re-run the check."
 msgstr "Блок изменён. Пожалуйста, запустите проверку заново."
 
-#: assets/editor.js:1143
-#, js-format
-msgid "Applied %1$d fixes (%2$d failed). Undo with Ctrl+Z."
-msgstr "Применено правок: %1$d (%2$d не удалось применить). Отмена: Ctrl+Z."
-
-#: assets/editor.js:1145
-#, js-format
-msgid "Applied %d fixes. Undo with Ctrl+Z."
-msgstr "Применено правок: %d. Отмена: Ctrl+Z."
-
-#: assets/editor.js:1165
+#: assets/editor.js:1508
 msgid "(delete)"
 msgstr "(удалить)"
 
-#: assets/editor.js:1172
+#: assets/editor.js:1515
 msgid "Applied"
 msgstr "Применено"
 
-#: assets/editor.js:1180
+#: assets/editor.js:1523
 msgid "Apply this fix"
 msgstr "Применить эту правку"
 
-#: assets/editor.js:1186
+#: assets/editor.js:1529
 msgid "Show in the editor"
 msgstr "Показать в редакторе"
 
-#: assets/editor.js:1206
+#: assets/editor.js:1549
 msgid "1. Check text"
 msgstr "1. Проверить текст"
 
-#: assets/editor.js:1208
+#: assets/editor.js:1551
 msgid "Check via API"
 msgstr "Проверить через API"
 
-#: assets/editor.js:1209
+#: assets/editor.js:1552
 msgid "Copy for AI chat"
 msgstr "Скопировать для ИИ-чата"
 
 #. translators: 1: current part number, 2: total parts count
-#: assets/editor.js:1213
+#: assets/editor.js:1556
 #, js-format
 msgid "Checking part %1$d of %2$d…"
 msgstr "Проверка части %1$d из %2$d…"
 
-#: assets/editor.js:1214
+#: assets/editor.js:1557
 msgid "Cancel"
 msgstr "Отмена"
 
 #. translators: 1: number of text blocks, 2: total characters count
-#: assets/editor.js:1225
+#: assets/editor.js:1568
 #, js-format
 msgid "Text blocks: %1$d (%2$d characters)"
 msgstr "Текстовых блоков: %1$d (%2$d символов)"
 
-#: assets/editor.js:1227
+#: assets/editor.js:1577
 msgid "Not checked: "
 msgstr "Не проверено: "
 
 #. translators: 1: block name, 2: count of blocks, 3: reason why skipped
-#: assets/editor.js:1229
+#: assets/editor.js:1579
 #, js-format
 msgid "%1$s ×%2$d (%3$s)"
 msgstr "%1$s ×%2$d (%3$s)"
 
-#: assets/editor.js:1230
+#: assets/editor.js:1580
 msgid "All text blocks included."
 msgstr "Все текстовые блоки включены."
 
-#: assets/editor.js:1233
+#: assets/editor.js:1583
 msgid "2. Suggestions"
 msgstr "2. Предложения"
 
-#: assets/editor.js:1217
+#: assets/editor.js:1560
 msgid "Paste AI response"
 msgstr "Вставить ответ ИИ"
 
-#: assets/editor.js:1219
+#: assets/editor.js:1562
 msgid "Review fixes"
 msgstr "Просмотр правок"
 
 #. translators: %d: number of selected fixes
-#: assets/editor.js:1240
+#: assets/editor.js:1590
 #, js-format
 msgid "Apply selected (%d)"
 msgstr "Применить выбранные (%d)"
 
 #. translators: 1: plugin version, 2: build date/time
-#: assets/editor.js:1245
+#: assets/editor.js:1596
 #, js-format
 msgid "Version %1$s (build %2$s)"
 msgstr "Версия %1$s (сборка %2$s)"
 
-#: assets/editor.js:1246
+#: assets/editor.js:1597
 msgid "Open settings"
 msgstr "Открыть настройки"
 
-#: assets/editor.js:978
+#: assets/editor.js:1193
 msgid "Copied to clipboard. Paste into your AI chat."
 msgstr "Скопировано в буфер обмена. Вставьте в свой ИИ-чат."
 
-#: assets/editor.js:1236
+#: assets/editor.js:1586
 msgid "Run a check to see suggestions."
 msgstr "Запустите проверку, чтобы увидеть правки."
 
@@ -501,10 +491,108 @@ msgstr "Максимальное время ожидания ответа от �
 msgid "Enable if your hosting cuts off long requests before the AI answers."
 msgstr "Включите если ваш хостинг обрывает долгие запросы до того, как ответит сервер ИИ."
 
-#: assets/editor.js:1041
+#: assets/editor.js:1258
 msgid "Check stopped."
 msgstr "Проверка остановлена."
 
 #: includes/settings.php:330
 msgid "Extend PHP execution time limit"
 msgstr "Увеличить предел времени выполнения PHP"
+
+#: assets/editor.js:614
+msgid "Title not found or modified."
+msgstr "Заголовок не найден или был изменён."
+
+#: assets/editor.js:617
+msgid "Excerpt not found or modified."
+msgstr "Отрывок не найден или был изменён."
+
+#: assets/editor.js:808
+msgid "title changed"
+msgstr "заголовок изменён"
+
+#: assets/editor.js:811
+msgid "excerpt changed"
+msgstr "отрывок изменён"
+
+#: assets/editor.js:1313
+msgid "Could not find the excerpt field."
+msgstr "Не удалось найти отрывок."
+
+#: assets/editor.js:1341
+msgid "Could not find the title field."
+msgstr "Не удалось найти заголовок."
+
+#: assets/editor.js:1364
+msgid "Title no longer exists."
+msgstr "Заголовок больше не существует."
+
+#: assets/editor.js:1365
+msgid "Excerpt no longer exists."
+msgstr "Отрывок больше не существует."
+
+#: assets/editor.js:1372
+msgid "Title modified. Please re-run the check."
+msgstr "Заголовок изменён. Перезапустите проверку."
+
+#: assets/editor.js:1373
+msgid "Excerpt modified. Please re-run the check."
+msgstr "Отрывок изменён. Перезапустите проверку."
+
+#: assets/editor.js:1447
+#, js-format
+msgid "Applied %1$d fixes (%2$d failed). Use Undo to revert."
+msgstr "Исправлено: %1$d (ошибок: %2$d). Для отмены нажмите «Отменить»."
+
+#: assets/editor.js:1449
+#, js-format
+msgid "Applied %d fixes. Use Undo to revert."
+msgstr "Исправлено: %1$d. Для отмены нажмите «Отменить»."
+
+#. translators: %d: number of failed fixes
+#: assets/editor.js:1452
+#, js-format
+msgid "No fixes applied (%d failed)."
+msgstr "Исправлений не сделано (ошибок: %d)."
+
+#: assets/editor.js:1454
+msgid "No fixes applied."
+msgstr "Исправлений не сделано."
+
+#: assets/editor.js:1469
+msgid "Could not undo: the text changed after applying."
+msgstr "Отменить не получилось: исправленный текст уже изменён."
+
+#: assets/editor.js:1485
+msgid "Last changes undone."
+msgstr "Исправления отменены."
+
+#: assets/editor.js:1502
+msgid "Title"
+msgstr "Заголовок"
+
+#: assets/editor.js:1503
+msgid "Excerpt"
+msgstr "Отрывок"
+
+#. translators: %s: comma-separated list of checked fields (title, excerpt)
+#: assets/editor.js:1571
+#, js-format
+msgid "Also checked: %s."
+msgstr "Также проверено: %s."
+
+#: assets/editor.js:1572
+msgid "title"
+msgstr "заголовок"
+
+#: assets/editor.js:1573
+msgid "excerpt"
+msgstr "отрывок"
+
+#: assets/editor.js:1591
+msgid "Undo the last applied fixes"
+msgstr "Отменить последние правки"
+
+#: assets/editor.js:1591
+msgid "Undo"
+msgstr "Отменить"
