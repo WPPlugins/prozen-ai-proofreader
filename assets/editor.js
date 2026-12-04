@@ -1245,7 +1245,18 @@
 				setBusy( { done: i, total: chunks.length } );
 				try {
 					const res = await apiFetch( { path: '/prozen-aip/v1/proofread', method: 'POST', data: { text: chunkText( chunks[ i ] ) }, signal: controller.signal } );
-					const parsed = parseResponse( res.content );
+					if ( res.debug ) {
+						// eslint-disable-next-line no-console
+						console.log( 'Prozen AIP: part ' + ( i + 1 ) + ' of ' + chunks.length, res.debug, res.content );
+					}
+					let parsed;
+					try {
+						parsed = parseResponse( res.content );
+					} catch ( parseError ) {
+						// eslint-disable-next-line no-console
+						console.error( 'Prozen AIP: could not read the answer for part ' + ( i + 1 ) + '. Raw answer:', res.content );
+						throw parseError;
+					}
 					( parsed.fixes || [] ).forEach( ( f ) => fixes.push( f ) );
 					( parsed.broken || [] ).forEach( ( b ) => broken.push( b ) );
 				} catch ( e ) {

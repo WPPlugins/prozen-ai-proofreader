@@ -170,7 +170,7 @@ function prozen_aip_format_instructions( $mode ) {
 			. 'context (4-8 words around the error that include the original, copied character by character: the neighbouring words belong here, not into original); '
 			. 'type (one of spelling, grammar, punctuation, obvious_style). '
 			. 'Report only errors that really exist in the text and never invent, reconstruct or guess a fragment. '
-			. 'Example: for the text "we was happy yesterday" the fix is original "was", replacement "were", context "we was happy yesterday". '
+			. 'Example answer for the text "[[b7-3f9a]] we was happy yesterday": {"fixes":[{"ref":"b7-3f9a","original":"was","replacement":"were","context":"we was happy yesterday","type":"grammar"}]}. '
 			. 'If there are no errors return {"fixes":[]}.';
 	}
 

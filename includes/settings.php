@@ -14,17 +14,19 @@ defined( 'ABSPATH' ) || exit;
  */
 function prozen_aip_default_settings() {
 	return array(
-		'prompt_general'  => '',
-		'prompt_language' => '',
-		'protected_words' => '',
-		'base_url'        => '',
-		'model'           => '',
-		'api_key'         => '',
-		'timeout'         => 120,
-		'chunk_chars'     => 2000,
-		'use_schema'      => 1,
-		'extend_time_limit' => 0,
-		'extra_blocks'    => '',
+		'prompt_general'      => '',
+		'prompt_language'     => '',
+		'protected_words'     => '',
+		'base_url'            => '',
+		'model'               => '',
+		'api_key'             => '',
+		'timeout'             => 120,
+		'chunk_chars'         => 2000,
+		'use_schema'          => 1,
+		'extend_time_limit'   => 0,
+		'extra_blocks'        => '',
+		'ai_backend'          => 'disabled',       // 'disabled', 'openai_compat', or provider ID (e.g. 'anthropic')
+		'wp_ai_client_model'  => 'default',        // 'default' or specific model ID
 	);
 }
 
@@ -39,13 +41,24 @@ function prozen_aip_get_settings() {
 }
 
 /**
- * Is API mode configured (address and model are set)?
+ * Is API mode configured and ready to use?
  *
  * @return bool
  */
 function prozen_aip_api_ready() {
-	$s = prozen_aip_get_settings();
-	return '' !== $s['base_url'] && '' !== $s['model'];
+	$s       = prozen_aip_get_settings();
+	$backend = $s['ai_backend'] ?? 'disabled';
+
+	if ( 'disabled' === $backend ) {
+		return false;
+	}
+
+	if ( 'openai_compat' === $backend ) {
+		return '' !== $s['base_url'] && '' !== $s['model'];
+	}
+
+	// WP AI Client provider.
+	return prozen_aip_is_provider_configured( $backend );
 }
 
 /**
@@ -138,10 +151,12 @@ function prozen_aip_sanitize_settings( $input ) {
 	}
 	$out['api_key'] = $api_key;
 
-	$out['timeout']     = min( 600, max( 10, absint( isset( $input['timeout'] ) ? $input['timeout'] : 120 ) ) );
-	$out['chunk_chars'] = min( 12000, max( 500, absint( isset( $input['chunk_chars'] ) ? $input['chunk_chars'] : 2000 ) ) );
-	$out['use_schema']  = empty( $input['use_schema'] ) ? 0 : 1;
+	$out['timeout']           = min( 600, max( 10, absint( isset( $input['timeout'] ) ? $input['timeout'] : 120 ) ) );
+	$out['chunk_chars']       = min( 12000, max( 500, absint( isset( $input['chunk_chars'] ) ? $input['chunk_chars'] : 2000 ) ) );
+	$out['use_schema']        = empty( $input['use_schema'] ) ? 0 : 1;
 	$out['extend_time_limit'] = empty( $input['extend_time_limit'] ) ? 0 : 1;
+	$out['ai_backend']        = isset( $input['ai_backend'] ) ? sanitize_text_field( $input['ai_backend'] ) : 'disabled';
+	$out['wp_ai_client_model'] = isset( $input['wp_ai_client_model'] ) ? sanitize_text_field( $input['wp_ai_client_model'] ) : 'default';
 
 	return $out;
 }
@@ -196,15 +211,40 @@ function prozen_aip_enqueue_settings_assets( $hook ) {
 	foreach ( prozen_aip_language_presets() as $code => $preset ) {
 		$presets[ $code ] = trim( $preset['text'] );
 	}
+	$s = prozen_aip_get_settings();
+	$active_providers = prozen_aip_get_active_ai_providers();
+	$provider_models  = array();
+	foreach ( $active_providers as $id => $provider ) {
+		$provider_models[ $id ] = prozen_aip_get_provider_models( $id );
+	}
 	$data = array(
-		'defaultGeneral' => prozen_aip_default_general_prompt(),
-		'presets'        => $presets,
-		'modelsPath'     => '/prozen-aip/v1/models',
-		'i18n'           => array(
-			'confirmUnlock' => __( 'Changing the general rules can make the AI miss errors or change your text. Edit them only if you know what you are doing. Continue?', 'prozen-ai-proofreader' ),
-			'loading'       => __( 'Loading...', 'prozen-ai-proofreader' ),
-			'available'     => __( 'Available models:', 'prozen-ai-proofreader' ),
-			'failed'        => __( 'Could not load the model list.', 'prozen-ai-proofreader' ),
+		'defaultGeneral'   => prozen_aip_default_general_prompt(),
+		'presets'          => $presets,
+		'modelsPath'       => '/prozen-aip/v1/models',
+		'providerModels'   => $provider_models,
+		'activeProviders'  => $active_providers,
+		'currentBackend'   => $s['ai_backend'] ?? 'disabled',
+		'currentModel'     => $s['wp_ai_client_model'] ?? 'default',
+		'maskedKey'        => prozen_aip_mask_api_key( $s['api_key'] ),
+		'providerModelsPath' => '/prozen-aip/v1/provider-models',
+		'testPath'         => '/prozen-aip/v1/test',
+		'i18n'             => array(
+			'confirmUnlock'   => __( 'Changing the general rules can make the AI miss errors or change your text. Edit them only if you know what you are doing. Continue?', 'prozen-ai-proofreader' ),
+			'loading'         => __( 'Loading...', 'prozen-ai-proofreader' ),
+			'available'       => __( 'Available models:', 'prozen-ai-proofreader' ),
+			'failed'          => __( 'Could not load the model list.', 'prozen-ai-proofreader' ),
+			'defaultModel'    => __( 'Default (provider default)', 'prozen-ai-proofreader' ),
+			'disabled'        => __( 'You\'ll still be able to copy prompts for AI chats (ChatGPT, Gemini, etc.).', 'prozen-ai-proofreader' ),
+			'openaiCompat'    => __( 'OpenAI-compatible API (manual configuration below)', 'prozen-ai-proofreader' ),
+			'refreshModels'   => __( 'Refresh models', 'prozen-ai-proofreader' ),
+			'noModelsFound'   => __( 'No models found for this provider.', 'prozen-ai-proofreader' ),
+			'testRunning'     => __( 'Checking...', 'prozen-ai-proofreader' ),
+			'testFixed'       => __( 'Fixed:', 'prozen-ai-proofreader' ),
+			'testError'       => __( 'Error:', 'prozen-ai-proofreader' ),
+			'testFailed'      => __( 'The test request failed.', 'prozen-ai-proofreader' ),
+			'testNoErrors'    => __( '(the model reported no errors)', 'prozen-ai-proofreader' ),
+			/* translators: %d: number of fixes */
+			'testSkipped'     => __( '(%d fixes could not be applied)', 'prozen-ai-proofreader' ),
 		),
 	);
 	wp_add_inline_script( $handle, 'window.prozenAipSettings = ' . wp_json_encode( $data ) . ';', 'before' );
@@ -270,16 +310,54 @@ function prozen_aip_render_settings_page() {
 				<tr>
 					<th scope="row"><label for="prozen-aip-protected-words"><?php esc_html_e( 'Protected words', 'prozen-ai-proofreader' ); ?></label></th>
 					<td>
-						<textarea class="large-text code" rows="4" id="prozen-aip-protected-words" name="prozen_aip_settings[protected_words]" placeholder="CTR&#10;WordPress"></textarea>
+						<textarea class="large-text code" rows="4" id="prozen-aip-protected-words" name="prozen_aip_settings[protected_words]" placeholder="CTR&#10;WordPress"><?php echo esc_textarea( $s['protected_words'] ); ?></textarea>
 						<p class="description"><?php esc_html_e( 'One term per line (brand names, trademarks, acronyms). The AI will ignore them, and suggestions touching them are discarded.', 'prozen-ai-proofreader' ); ?></p>
 					</td>
 				</tr>
 			</table>
 
-			<h2><?php esc_html_e( 'API mode', 'prozen-ai-proofreader' ); ?></h2>
-			<p class="description"><?php esc_html_e( 'Optional. Connect an OpenAI-compatible endpoint to check posts with one click. Manual mode is always available in the editor.', 'prozen-ai-proofreader' ); ?></p>
+			<h2><?php esc_html_e( 'AI Backend', 'prozen-ai-proofreader' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Choose how to connect to AI. WordPress AI Client uses providers configured at Settings → Connectors.', 'prozen-ai-proofreader' ); ?></p>
 
 			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="prozen-aip-ai-backend"><?php esc_html_e( 'Backend', 'prozen-ai-proofreader' ); ?></label></th>
+					<td>
+						<select id="prozen-aip-ai-backend" name="prozen_aip_settings[ai_backend]">
+							<option value="disabled" <?php selected( 'disabled', $s['ai_backend'] ); ?>><?php esc_html_e( 'Disabled', 'prozen-ai-proofreader' ); ?></option>
+							<?php
+							$active_providers = prozen_aip_get_active_ai_providers();
+							foreach ( $active_providers as $id => $provider ) :
+								?>
+								<option value="<?php echo esc_attr( $id ); ?>" <?php selected( $id, $s['ai_backend'] ); ?>>
+									<?php echo esc_html( $provider['name'] ?? $id ); ?>
+								</option>
+								<?php
+							endforeach;
+							?>
+							<option value="openai_compat" <?php selected( 'openai_compat', $s['ai_backend'] ); ?>><?php esc_html_e( 'OpenAI-compatible API (manual configuration below)', 'prozen-ai-proofreader' ); ?></option>
+						</select>
+						<p class="description" id="prozen-aip-backend-hint"></p>
+					</td>
+				</tr>
+
+				<!-- Model for WP AI Client provider -->
+				<tr id="prozen-aip-wp-ai-model-row" style="display: none;">
+					<th scope="row"><label for="prozen-aip-wp-ai-model"><?php esc_html_e( 'Model', 'prozen-ai-proofreader' ); ?></label></th>
+					<td>
+						<select id="prozen-aip-wp-ai-model" name="prozen_aip_settings[wp_ai_client_model]">
+							<option value="default" <?php selected( 'default', $s['wp_ai_client_model'] ); ?>><?php esc_html_e( 'Default (provider default)', 'prozen-ai-proofreader' ); ?></option>
+							<!-- Options populated by JS from providerModels -->
+						</select>
+						<button type="button" class="button" id="prozen-aip-refresh-models" style="margin-left: 8px;"><?php esc_html_e( 'Refresh models', 'prozen-ai-proofreader' ); ?></button>
+						<span id="prozen-aip-wp-ai-models-status" aria-live="polite" style="margin-left: 8px;"></span>
+						<p class="description"><?php esc_html_e( 'Default lets the AI Client choose the best available model.', 'prozen-ai-proofreader' ); ?></p>
+					</td>
+				</tr>
+
+			</table>
+
+			<table class="form-table" role="presentation" id="prozen-aip-openai-fields">
 				<tr>
 					<th scope="row"><label for="prozen-aip-base-url"><?php esc_html_e( 'Server address', 'prozen-ai-proofreader' ); ?></label></th>
 					<td>
@@ -291,7 +369,7 @@ function prozen_aip_render_settings_page() {
 					<th scope="row"><label for="prozen-aip-api-key"><?php esc_html_e( 'API key', 'prozen-ai-proofreader' ); ?></label></th>
 					<td>
 						<input type="text" class="regular-text code" id="prozen-aip-api-key" name="prozen_aip_settings[api_key]" value="<?php echo esc_attr( prozen_aip_mask_api_key( $s['api_key'] ) ); ?>" autocomplete="off" placeholder="<?php esc_attr_e( 'Leave empty if not required', 'prozen-ai-proofreader' ); ?>" />
-						<p class="description"><?php esc_html_e( 'Leave empty if your server does not require authentication. Clear this field to delete the key.', 'prozen-ai-proofreader' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Leave empty if your server does not require authentication.', 'prozen-ai-proofreader' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -308,20 +386,6 @@ function prozen_aip_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Structured output', 'prozen-ai-proofreader' ); ?></th>
-					<td>
-						<label><input type="checkbox" name="prozen_aip_settings[use_schema]" value="1" <?php checked( 1, (int) $s['use_schema'] ); ?> /> <?php esc_html_e( 'Enable Structured Outputs (JSON Schema)', 'prozen-ai-proofreader' ); ?></label>
-						<p class="description"><?php esc_html_e( 'Recommended. Disable if your model or server does not support response_format.', 'prozen-ai-proofreader' ); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="prozen-aip-chunk"><?php esc_html_e( 'Part size (characters)', 'prozen-ai-proofreader' ); ?></label></th>
-					<td>
-						<input type="number" min="500" max="12000" step="100" id="prozen-aip-chunk" name="prozen_aip_settings[chunk_chars]" value="<?php echo esc_attr( (string) $s['chunk_chars'] ); ?>" />
-						<p class="description"><?php esc_html_e( 'Maximum length of each text chunk sent to the AI. Smaller chunks help prevent timeouts.', 'prozen-ai-proofreader' ); ?></p>
-					</td>
-				</tr>
-				<tr>
 					<th scope="row"><label for="prozen-aip-timeout"><?php esc_html_e( 'Request timeout', 'prozen-ai-proofreader' ); ?></label></th>
 					<td>
 						<input type="number" min="10" max="600" id="prozen-aip-timeout" name="prozen_aip_settings[timeout]" value="<?php echo esc_attr( (string) $s['timeout'] ); ?>" /> <?php esc_html_e( 'seconds', 'prozen-ai-proofreader' ); ?>
@@ -330,6 +394,37 @@ function prozen_aip_render_settings_page() {
 							<label><input type="checkbox" name="prozen_aip_settings[extend_time_limit]" value="1" <?php checked( 1, (int) $s['extend_time_limit'] ); ?> /> <?php esc_html_e( 'Extend PHP execution time limit', 'prozen-ai-proofreader' ); ?></label>
 						</p>
 						<p class="description"><?php esc_html_e( 'Enable if your hosting cuts off long requests before the AI answers.', 'prozen-ai-proofreader' ); ?></p>
+					</td>
+				</tr>
+			</table>
+
+			<table class="form-table" role="presentation" id="prozen-aip-schema-fields">
+				<tr>
+					<th scope="row"><label for="prozen-aip-chunk"><?php esc_html_e( 'Part size (characters)', 'prozen-ai-proofreader' ); ?></label></th>
+					<td>
+						<input type="number" min="500" max="12000" step="100" id="prozen-aip-chunk" name="prozen_aip_settings[chunk_chars]" value="<?php echo esc_attr( (string) $s['chunk_chars'] ); ?>" />
+						<p class="description"><?php esc_html_e( 'Maximum length of each text chunk sent to the AI. Smaller chunks help prevent timeouts.', 'prozen-ai-proofreader' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Structured output', 'prozen-ai-proofreader' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="prozen_aip_settings[use_schema]" value="1" <?php checked( 1, (int) $s['use_schema'] ); ?> /> <?php esc_html_e( 'Enforce JSON Schema (structured outputs)', 'prozen-ai-proofreader' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Enforces strict output structure via response_format. Disable if unsupported by your model or server — JSON will be requested in the prompt instead (WP AI Client does this automatically). Models unable to output JSON are not supported.', 'prozen-ai-proofreader' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="prozen-aip-test-text"><?php esc_html_e( 'Proofreading test', 'prozen-ai-proofreader' ); ?></label></th>
+					<td>
+						<textarea id="prozen-aip-test-text" class="large-text" rows="3"><?php
+                            /* translators: This sample text contains intentional spelling and grammar errors to test the proofreader. Please include similar natural typos and mistakes in your translation. */
+                            echo esc_textarea( __( 'Pleas click the buton to chek how the modle fixs erors.', 'prozen-ai-proofreader' ) );
+                            ?></textarea>
+						<p>
+							<button type="button" class="button" id="prozen-aip-test-run"><?php esc_html_e( 'Run test', 'prozen-ai-proofreader' ); ?></button>
+							<span id="prozen-aip-test-result" style="margin-left: 10px;" aria-live="polite"></span>
+						</p>
+						<p class="description"><?php esc_html_e( 'Sends this text to the AI as an article, using the connection settings from this form (no need to save first), and shows the corrected text.', 'prozen-ai-proofreader' ); ?></p>
 					</td>
 				</tr>
 			</table>

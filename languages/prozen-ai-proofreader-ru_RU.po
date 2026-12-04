@@ -2,22 +2,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Prozen AI Proofreader 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/prozen-ai-proofreader\n"
+"POT-Creation-Date: 2026-10-08T08:26:07+00:00\n"
+"PO-Revision-Date: 2026-12-04 21:37+0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: ru_RU\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-08T08:26:07+00:00\n"
-"PO-Revision-Date: 2026-10-19 23:45+0300\n"
-"Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Poedit 3.4.2\n"
 "X-Domain: prozen-ai-proofreader\n"
 
 #. Plugin Name of the plugin
-#: prozen-ai-proofreader.php
-#: includes/settings.php:171
-#: includes/settings.php:172
+#: prozen-ai-proofreader.php includes/settings.php:186
+#: includes/settings.php:187
 msgid "Prozen AI Proofreader"
 msgstr "Продзен — ИИ-корректор"
 
@@ -36,47 +35,38 @@ msgstr "Игорь Торхов"
 msgid "https://prozen.ru"
 msgstr "https://prozen.ru"
 
-#: includes/proofread.php:78
-msgid "API mode is not configured."
-msgstr "Режим API не настроен."
-
 #. translators: %s: technical error message
-#: includes/proofread.php:127
-#: includes/proofread.php:185
+#: includes/proofread.php:244 includes/proofread.php:328
 #, php-format
 msgid "Could not connect to the AI server: %s"
 msgstr "Не удалось подключиться к серверу ИИ: %s"
 
 #. translators: 1: HTTP status code, 2: server message
-#: includes/proofread.php:141
+#: includes/proofread.php:267
 #, php-format
 msgid "The AI server returned HTTP %1$d. %2$s"
 msgstr "Сервер ИИ вернул ответ HTTP %1$d. %2$s"
 
-#: includes/proofread.php:143
-msgid "If the server does not support structured output, turn it off in the plugin settings."
-msgstr "Если сервер не поддерживает структурированный вывод, отключите его в настройках плагина."
-
-#: includes/proofread.php:150
+#: includes/proofread.php:286
 msgid "The AI server returned an empty answer."
 msgstr "Сервер ИИ вернул пустой ответ."
 
-#: includes/proofread.php:169
+#: includes/proofread.php:312
 msgid "Enter the server address first."
 msgstr "Сначала укажите адрес сервера."
 
 #. translators: %d: HTTP status code
-#: includes/proofread.php:195
+#: includes/proofread.php:338
 #, php-format
 msgid "The AI server returned HTTP %d."
 msgstr "Сервер ИИ вернул ответ HTTP %d."
 
-#: includes/proofread.php:215
+#: includes/proofread.php:358
 msgid "The server answered but returned no models. You can still type a model name by hand."
 msgstr "Сервер ответил, но не вернул список моделей. Вы можете указать название модели вручную."
 
 #. translators: %d: number of models
-#: includes/proofread.php:223
+#: includes/proofread.php:366
 #, php-format
 msgid "Found %d model."
 msgid_plural "Found %d models."
@@ -84,146 +74,129 @@ msgstr[0] "Найдена %d модель."
 msgstr[1] "Найдено %d модели."
 msgstr[2] "Найдено %d моделей."
 
-#: includes/proofread.php:255
-#: assets/editor.js:1233
+#: includes/proofread.php:398 includes/proofread.php:575 assets/editor.js:1233
 msgid "There is no text to check."
 msgstr "Нет текста для проверки."
 
-#: includes/proofread.php:258
+#: includes/proofread.php:401 includes/proofread.php:578
 msgid "The text part is too long."
 msgstr "Фрагмент текста слишком длинный."
 
-#: includes/settings.php:128
+#: includes/settings.php:141
 msgid "The server address is not a valid http(s) URL."
 msgstr "Адрес сервера не является корректным URL-адресом http(s)."
 
-#: includes/settings.php:204
+#: includes/settings.php:232
 msgid "Changing the general rules can make the AI miss errors or change your text. Edit them only if you know what you are doing. Continue?"
 msgstr "Изменение общих правил может привести к пропуску ошибок или изменению текста. Редактируйте их только при необходимости. Продолжить?"
 
-#: includes/settings.php:205
+#: includes/settings.php:233
 msgid "Loading..."
 msgstr "Загрузка..."
 
-#: includes/settings.php:206
+#: includes/settings.php:234
 msgid "Available models:"
 msgstr "Доступные модели:"
 
-#: includes/settings.php:207
+#: includes/settings.php:235
 msgid "Could not load the model list."
 msgstr "Не удалось загрузить список моделей."
 
-#: includes/settings.php:231
+#: includes/settings.php:271
 msgid "AI Prompt"
 msgstr "Промпт для ИИ"
 
-#: includes/settings.php:232
+#: includes/settings.php:272
 msgid "Instructions included with every proofreading request. Output formatting rules are added automatically."
 msgstr "Инструкции, отправляемые с каждым запросом на вычитку. Правила форматирования ответа добавляются автоматически."
 
-#: includes/settings.php:235
+#: includes/settings.php:275
 msgid "General rules"
 msgstr "Общие правила"
 
-#: includes/settings.php:239
+#: includes/settings.php:279
 msgid "Edit prompt"
 msgstr "Редактировать промпт"
 
-#: includes/settings.php:240
+#: includes/settings.php:280
 msgid "Restore default"
 msgstr "Восстановить по умолчанию"
 
-#: includes/settings.php:242
+#: includes/settings.php:282
 msgid "Locked by default. Keeping default rules allows future plugin updates to apply automatically."
 msgstr "Заблокировано по умолчанию. Сохранение стандартных правил позволяет автоматически применять будущие обновления плагина."
 
-#: includes/settings.php:246
+#: includes/settings.php:286
 msgid "Language-specific rules"
 msgstr "Языковые правила"
 
-#: includes/settings.php:250
+#: includes/settings.php:290
 msgid "Template:"
 msgstr "Шаблон:"
 
-#: includes/settings.php:256
+#: includes/settings.php:296
 msgid "Apply template"
 msgstr "Применить шаблон"
 
 #. translators: 1: site locale, 2: template name
-#: includes/settings.php:262
+#: includes/settings.php:302
 #, php-format
 msgid "Language-specific rules. Defaults to site language (%1$s: %2$s)."
 msgstr "Правила для конкретного языка. По умолчанию используется язык сайта (%1$s: %2$s)."
 
-#: includes/settings.php:271
+#: includes/settings.php:311
 msgid "Protected words"
 msgstr "Защищённые слова"
 
-#: includes/settings.php:274
+#: includes/settings.php:314
 msgid "One term per line (brand names, trademarks, acronyms). The AI will ignore them, and suggestions touching them are discarded."
 msgstr "По одному термину на строку (бренды, торговые марки, аббревиатуры). ИИ будет их игнорировать, а правки, затрагивающие их, будут отклонены."
 
-#: includes/settings.php:279
-msgid "API mode"
-msgstr "Режим API"
-
-#: includes/settings.php:280
-msgid "Optional. Connect an OpenAI-compatible endpoint to check posts with one click. Manual mode is always available in the editor."
-msgstr "Необязательно. Подключите OpenAI-совместимый эндпоинт для проверки постов в один клик. Ручной режим всегда доступен в редакторе."
-
-#: includes/settings.php:284
+#: includes/settings.php:362
 msgid "Server address"
 msgstr "Адрес сервера"
 
-#: includes/settings.php:291
+#: includes/settings.php:369
 msgid "API key"
 msgstr "API-ключ"
 
-#: includes/settings.php:298
+#: includes/settings.php:346 includes/settings.php:376
 msgid "Model"
 msgstr "Модель"
 
-#: includes/settings.php:302
+#: includes/settings.php:380
 msgid "Get model list"
 msgstr "Получить список моделей"
 
-#: includes/settings.php:306
+#: includes/settings.php:384
 msgid "Model not in the server list, but will still be queried."
 msgstr "Модели нет в списке сервера, но запрос всё равно будет отправлен к ней."
 
-#: includes/settings.php:307
+#: includes/settings.php:385
 msgid "Model name (e.g. gpt-4o, llama3). Click \"Get model list\" to query your server."
 msgstr "Название модели (например, gpt-4o, llama3). Нажмите «Получить список моделей», чтобы запросить их с сервера."
 
-#: includes/settings.php:311
+#: includes/settings.php:410
 msgid "Structured output"
 msgstr "Структурированный вывод"
 
-#: includes/settings.php:313
-msgid "Enable Structured Outputs (JSON Schema)"
-msgstr "Включить структурированный вывод (JSON Schema)"
-
-#: includes/settings.php:314
-msgid "Recommended. Disable if your model or server does not support response_format."
-msgstr "Рекомендуется. Отключите, если ваша модель или сервер не поддерживает response_format."
-
-#: includes/settings.php:318
+#: includes/settings.php:403
 msgid "Part size (characters)"
 msgstr "Размер фрагмента (в символах)"
 
-#: includes/settings.php:321
+#: includes/settings.php:406
 msgid "Maximum length of each text chunk sent to the AI. Smaller chunks help prevent timeouts."
 msgstr "Максимальная длина каждого фрагмента текста, отправляемого в ИИ. Меньшие фрагменты помогают избежать тайм-аутов."
 
-#: includes/settings.php:337
+#: includes/settings.php:432
 msgid "Third-party Gutenberg blocks"
 msgstr "Сторонние блоки Gutenberg"
 
-#: includes/settings.php:340
+#: includes/settings.php:435
 msgid "Extra block attributes"
 msgstr "Дополнительные атрибуты блоков"
 
-#: includes/settings.php:343
+#: includes/settings.php:438
 msgid "Specify text attributes for custom blocks. Format: block-name: attribute1, attribute2 (one per line)."
 msgstr "Укажите текстовые атрибуты для нестандартных блоков. Формат: block-name: attribute1, attribute2 (по одному на строку)."
 
@@ -247,8 +220,7 @@ msgstr "неоднозначное совпадение в контексте"
 msgid "original text not found"
 msgstr "исходный текст не найден"
 
-#: assets/editor.js:416
-#: assets/editor.js:435
+#: assets/editor.js:416 assets/editor.js:435
 msgid "repeated text, context mismatch"
 msgstr "повторяющийся текст, контекст не совпадает"
 
@@ -278,13 +250,11 @@ msgstr "слишком длинно (обнаружен рерайтинг)"
 
 #. translators: %s: fix type name
 #: assets/editor.js:607
-#, js-format
 msgid "unsupported fix type: %s"
 msgstr "неподдерживаемый тип правки: %s"
 
 #. translators: %s: block reference label
 #: assets/editor.js:620
-#, js-format
 msgid "block %s not found or modified"
 msgstr "блок %s не найден или изменён"
 
@@ -302,7 +272,6 @@ msgstr "значительное изменение (проверьте вним
 
 #. translators: %s: reason why fix must be applied manually
 #: assets/editor.js:716
-#, js-format
 msgid "%s: apply manually"
 msgstr "%s: примените вручную"
 
@@ -328,7 +297,6 @@ msgstr "неверный формат (пропущено)"
 
 #. translators: 1: number of valid fixes, 2: number of invalid skipped items
 #: assets/editor.js:1209
-#, js-format
 msgid "Parsed %1$d fixes (%2$d invalid items skipped)."
 msgstr "Распознано правок: %1$d (пропущено некорректных: %2$d)."
 
@@ -341,112 +309,105 @@ msgid "No errors found."
 msgstr "Ошибок не найдено."
 
 #. translators: 1: chunk number, 2: error message
-#: assets/editor.js:1256
-#, js-format
+#: assets/editor.js:1267
 msgid "Part %1$d failed: %2$s"
 msgstr "Ошибка в части %1$d: %2$s"
 
-#: assets/editor.js:1264
+#: assets/editor.js:1275
 msgid "Cancelled."
 msgstr "Отменено."
 
 #. translators: %s: technical error message
-#: assets/editor.js:1286
-#, js-format
+#: assets/editor.js:1297
 msgid "Could not read the response: %s"
 msgstr "Не удалось прочитать ответ: %s"
 
-#: assets/editor.js:1365
+#: assets/editor.js:1376
 msgid "Block no longer exists."
 msgstr "Блок больше не существует."
 
-#: assets/editor.js:1373
+#: assets/editor.js:1384
 msgid "Block modified. Please re-run the check."
 msgstr "Блок изменён. Пожалуйста, запустите проверку заново."
 
-#: assets/editor.js:1508
+#: assets/editor.js:1519
 msgid "(delete)"
 msgstr "(удалить)"
 
-#: assets/editor.js:1515
+#: assets/editor.js:1526
 msgid "Applied"
 msgstr "Применено"
 
-#: assets/editor.js:1523
+#: assets/editor.js:1534
 msgid "Apply this fix"
 msgstr "Применить эту правку"
 
-#: assets/editor.js:1529
+#: assets/editor.js:1540
 msgid "Show in the editor"
 msgstr "Показать в редакторе"
 
-#: assets/editor.js:1549
+#: assets/editor.js:1560
 msgid "1. Check text"
 msgstr "1. Проверить текст"
 
-#: assets/editor.js:1551
+#: assets/editor.js:1562
 msgid "Check via API"
 msgstr "Проверить через API"
 
-#: assets/editor.js:1552
+#: assets/editor.js:1563
 msgid "Copy for AI chat"
 msgstr "Скопировать для ИИ-чата"
 
 #. translators: 1: current part number, 2: total parts count
-#: assets/editor.js:1556
-#, js-format
+#: assets/editor.js:1567
 msgid "Checking part %1$d of %2$d…"
 msgstr "Проверка части %1$d из %2$d…"
 
-#: assets/editor.js:1557
+#: assets/editor.js:1568
 msgid "Cancel"
 msgstr "Отмена"
 
 #. translators: 1: number of text blocks, 2: total characters count
-#: assets/editor.js:1568
-#, js-format
+#: assets/editor.js:1579
 msgid "Text blocks: %1$d (%2$d characters)"
 msgstr "Текстовых блоков: %1$d (%2$d символов)"
 
-#: assets/editor.js:1577
+#: assets/editor.js:1588
 msgid "Not checked: "
 msgstr "Не проверено: "
 
 #. translators: 1: block name, 2: count of blocks, 3: reason why skipped
-#: assets/editor.js:1579
-#, js-format
+#: assets/editor.js:1590
 msgid "%1$s ×%2$d (%3$s)"
 msgstr "%1$s ×%2$d (%3$s)"
 
-#: assets/editor.js:1580
+#: assets/editor.js:1591
 msgid "All text blocks included."
 msgstr "Все текстовые блоки включены."
 
-#: assets/editor.js:1583
+#: assets/editor.js:1594
 msgid "2. Suggestions"
 msgstr "2. Предложения"
 
-#: assets/editor.js:1560
+#: assets/editor.js:1571
 msgid "Paste AI response"
 msgstr "Вставить ответ ИИ"
 
-#: assets/editor.js:1562
+#: assets/editor.js:1573
 msgid "Review fixes"
 msgstr "Просмотр правок"
 
 #. translators: %d: number of selected fixes
-#: assets/editor.js:1590
-#, js-format
+#: assets/editor.js:1601
 msgid "Apply selected (%d)"
 msgstr "Применить выбранные (%d)"
 
 #. translators: 1: plugin version, 2: build date/time
-#: assets/editor.js:1596
-#, js-format
+#: assets/editor.js:1607
 msgid "Version %1$s (build %2$s)"
 msgstr "Версия %1$s (сборка %2$s)"
 
-#: assets/editor.js:1597
+#: assets/editor.js:1608
 msgid "Open settings"
 msgstr "Открыть настройки"
 
@@ -454,7 +415,7 @@ msgstr "Открыть настройки"
 msgid "Copied to clipboard. Paste into your AI chat."
 msgstr "Скопировано в буфер обмена. Вставьте в свой ИИ-чат."
 
-#: assets/editor.js:1586
+#: assets/editor.js:1597
 msgid "Run a check to see suggestions."
 msgstr "Запустите проверку, чтобы увидеть правки."
 
@@ -463,39 +424,35 @@ msgstr "Запустите проверку, чтобы увидеть прав�
 msgid "Proofread posts directly in WordPress with any AI chat or an OpenAI-compatible API. You approve every fix — formatting and links stay intact."
 msgstr "Корректируйте записи прямо в WordPress с помощью любого ИИ-чата или OpenAI-совместимого API. Вы одобряете каждую правку — форматирование и ссылки сохраняются."
 
-#: includes/settings.php:287
+#: includes/settings.php:365
 msgid "Base URL of an OpenAI-compatible API (e.g. https://api.example.com/v1)."
 msgstr "Базовый URL API совместимого с OpenAI (например, https://api.example.com/v1)."
 
-#: includes/settings.php:293
+#: includes/settings.php:371
 msgid "Leave empty if not required"
 msgstr "Оставьте пустым, если не требуется"
 
-#: includes/settings.php:294
-msgid "Leave empty if your server does not require authentication. Clear this field to delete the key."
-msgstr "Оставьте пустым, если ваш сервер не требует аутентификации. Очистите это поле, чтобы удалить ключ."
-
-#: includes/settings.php:325
+#: includes/settings.php:389
 msgid "Request timeout"
 msgstr "Таймаут запроса"
 
-#: includes/settings.php:327
+#: includes/settings.php:391
 msgid "seconds"
 msgstr "сек."
 
-#: includes/settings.php:328
+#: includes/settings.php:392
 msgid "Maximum time to wait for a response from the AI server."
 msgstr "Максимальное время ожидания ответа от сервера ИИ."
 
-#: includes/settings.php:332
+#: includes/settings.php:396
 msgid "Enable if your hosting cuts off long requests before the AI answers."
 msgstr "Включите если ваш хостинг обрывает долгие запросы до того, как ответит сервер ИИ."
 
-#: assets/editor.js:1258
+#: assets/editor.js:1269
 msgid "Check stopped."
 msgstr "Проверка остановлена."
 
-#: includes/settings.php:330
+#: includes/settings.php:394
 msgid "Extend PHP execution time limit"
 msgstr "Увеличить предел времени выполнения PHP"
 
@@ -515,84 +472,217 @@ msgstr "заголовок изменён"
 msgid "excerpt changed"
 msgstr "отрывок изменён"
 
-#: assets/editor.js:1313
+#: assets/editor.js:1324
 msgid "Could not find the excerpt field."
 msgstr "Не удалось найти отрывок."
 
-#: assets/editor.js:1341
+#: assets/editor.js:1352
 msgid "Could not find the title field."
 msgstr "Не удалось найти заголовок."
 
-#: assets/editor.js:1364
+#: assets/editor.js:1375
 msgid "Title no longer exists."
 msgstr "Заголовок больше не существует."
 
-#: assets/editor.js:1365
+#: assets/editor.js:1376
 msgid "Excerpt no longer exists."
 msgstr "Отрывок больше не существует."
 
-#: assets/editor.js:1372
+#: assets/editor.js:1383
 msgid "Title modified. Please re-run the check."
 msgstr "Заголовок изменён. Перезапустите проверку."
 
-#: assets/editor.js:1373
+#: assets/editor.js:1384
 msgid "Excerpt modified. Please re-run the check."
 msgstr "Отрывок изменён. Перезапустите проверку."
 
-#: assets/editor.js:1447
-#, js-format
+#: assets/editor.js:1458
 msgid "Applied %1$d fixes (%2$d failed). Use Undo to revert."
 msgstr "Исправлено: %1$d (ошибок: %2$d). Для отмены нажмите «Отменить»."
 
-#: assets/editor.js:1449
-#, js-format
+#: assets/editor.js:1460
 msgid "Applied %d fixes. Use Undo to revert."
 msgstr "Исправлено: %1$d. Для отмены нажмите «Отменить»."
 
 #. translators: %d: number of failed fixes
-#: assets/editor.js:1452
-#, js-format
+#: assets/editor.js:1463
 msgid "No fixes applied (%d failed)."
 msgstr "Исправлений не сделано (ошибок: %d)."
 
-#: assets/editor.js:1454
+#: assets/editor.js:1465
 msgid "No fixes applied."
 msgstr "Исправлений не сделано."
 
-#: assets/editor.js:1469
+#: assets/editor.js:1480
 msgid "Could not undo: the text changed after applying."
 msgstr "Отменить не получилось: исправленный текст уже изменён."
 
-#: assets/editor.js:1485
+#: assets/editor.js:1496
 msgid "Last changes undone."
 msgstr "Исправления отменены."
 
-#: assets/editor.js:1502
+#: assets/editor.js:1513
 msgid "Title"
 msgstr "Заголовок"
 
-#: assets/editor.js:1503
+#: assets/editor.js:1514
 msgid "Excerpt"
 msgstr "Отрывок"
 
 #. translators: %s: comma-separated list of checked fields (title, excerpt)
-#: assets/editor.js:1571
-#, js-format
+#: assets/editor.js:1582
 msgid "Also checked: %s."
 msgstr "Также проверено: %s."
 
-#: assets/editor.js:1572
+#: assets/editor.js:1583
 msgid "title"
 msgstr "заголовок"
 
-#: assets/editor.js:1573
+#: assets/editor.js:1584
 msgid "excerpt"
 msgstr "отрывок"
 
-#: assets/editor.js:1591
+#: assets/editor.js:1602
 msgid "Undo the last applied fixes"
 msgstr "Отменить последние правки"
 
-#: assets/editor.js:1591
+#: assets/editor.js:1602
 msgid "Undo"
 msgstr "Отменить"
+
+#. translators: %s: AI provider identifier (e.g., openai, anthropic).
+#: includes/ai-client.php:96 includes/ai-client.php:174
+#, php-format
+msgid "Provider \"%s\" is not configured."
+msgstr "Провайдер «%s» не настроен."
+
+#: includes/ai-client.php:193
+msgid "The selected model does not support this kind of request. Choose another model in the plugin settings."
+msgstr "Выбранная модель не поддерживает этот тип запроса. Выберите другую модель в настройках плагина."
+
+#: includes/ai-client.php:253
+msgid "The AI returned an empty response. If the model uses long reasoning, try a different model or provider."
+msgstr "ИИ вернул пустой ответ. Если модель использует длительное рассуждение, попробуйте другую модель или другого провайдера."
+
+#: includes/ai-client.php:292
+msgid "If this model does not support JSON output, choose another model in the plugin settings."
+msgstr "Если эта модель не поддерживает вывод в формате JSON, выберите другую модель в настройках плагина."
+
+#: includes/ai-client.php:308
+msgid "Provider parameter is required."
+msgstr "Параметр провайдера обязателен."
+
+#: includes/proofread.php:123
+msgid "The model did not answer in the required JSON format, so it probably does not support JSON output. Choose another model in the plugin settings."
+msgstr "Модель не ответила в требуемом формате JSON — вероятно, она не поддерживает вывод в JSON. Выберите другую модель в настройках плагина."
+
+#: includes/proofread.php:139
+msgid "AI backend is disabled."
+msgstr "Бэкенд ИИ отключён."
+
+#: includes/proofread.php:182
+msgid "OpenAI-compatible API is not configured."
+msgstr "OpenAI-совместимый API не настроен."
+
+#: includes/proofread.php:269
+msgid "The model or server may not support structured JSON output. Turn off \"Enforce JSON Schema\" in the plugin settings or choose another model."
+msgstr "Возможно, модель или сервер не поддерживают структурированный вывод JSON. Отключите параметр «Принудительная JSON-схема» в настройках плагина или выберите другую модель."
+
+#: includes/proofread.php:601
+msgid "The answer is not valid JSON. Choose another model in the plugin settings."
+msgstr "Ответ не является корректным JSON. Выберите другую модель в настройках плагина."
+
+#: includes/settings.php:236 includes/settings.php:349
+msgid "Default (provider default)"
+msgstr "По умолчанию (настройка провайдера)"
+
+#: includes/settings.php:238 includes/settings.php:338
+msgid "OpenAI-compatible API (manual configuration below)"
+msgstr "OpenAI-совместимый API (ручная настройка ниже)"
+
+#: includes/settings.php:239 includes/settings.php:352
+msgid "Refresh models"
+msgstr "Обновить модели"
+
+#: includes/settings.php:240
+msgid "No models found for this provider."
+msgstr "Для этого провайдера модели не найдены."
+
+#: includes/settings.php:241
+msgid "Checking..."
+msgstr "Проверка..."
+
+#: includes/settings.php:242
+msgid "Fixed:"
+msgstr "Исправлено:"
+
+#: includes/settings.php:243
+msgid "Error:"
+msgstr "Ошибка:"
+
+#: includes/settings.php:244
+msgid "The test request failed."
+msgstr "Тестовый запрос не удался."
+
+#: includes/settings.php:245
+msgid "(the model reported no errors)"
+msgstr "(модель не сообщила об ошибках)"
+
+#. translators: %d: number of fixes
+#: includes/settings.php:247
+#, php-format
+msgid "(%d fixes could not be applied)"
+msgstr "(не удалось применить исправлений: %d)"
+
+#: includes/settings.php:319
+msgid "AI Backend"
+msgstr "Бэкенд ИИ"
+
+#: includes/settings.php:320
+msgid "Choose how to connect to AI. WordPress AI Client uses providers configured at Settings → Connectors."
+msgstr "Выберите способ подключения к ИИ. WordPress AI Client использует провайдеров, настроенных в разделе «Настройки → Коннекторы»."
+
+#: includes/settings.php:324
+msgid "Backend"
+msgstr "Бэкенд"
+
+#: includes/settings.php:354
+msgid "Default lets the AI Client choose the best available model."
+msgstr "Значение «По умолчанию» позволяет AI Client выбрать лучшую доступную модель."
+
+#: includes/settings.php:372
+msgid "Leave empty if your server does not require authentication."
+msgstr "Оставьте пустым, если ваш сервер не требует аутентификации."
+
+#: includes/settings.php:412
+msgid "Enforce JSON Schema (structured outputs)"
+msgstr "Принудительная JSON-схема (структурированный вывод)"
+
+#: includes/settings.php:413
+msgid "Enforces strict output structure via response_format. Disable if unsupported by your model or server — JSON will be requested in the prompt instead (WP AI Client does this automatically). Models unable to output JSON are not supported."
+msgstr "Обеспечивает строгую структуру ответа через response_format. Отключите, если ваша модель или сервер это не поддерживают — в этом случае JSON будет запрашиваться в промпте (WP AI Client делает это автоматически). Модели, не способные выводить JSON, не поддерживаются."
+
+#: includes/settings.php:417
+msgid "Proofreading test"
+msgstr "Тест корректуры"
+
+#. translators: This sample text contains intentional spelling and grammar errors to test the proofreader. Please include similar natural typos and mistakes in your translation.
+#: includes/settings.php:421
+msgid "Pleas click the buton to chek how the modle fixs erors."
+msgstr "Пожалуста нажмити на кнопку что бы проверить как мадель исправляет ашыпки."
+
+#: includes/settings.php:424
+msgid "Run test"
+msgstr "Запустить тест"
+
+#: includes/settings.php:427
+msgid "Sends this text to the AI as an article, using the connection settings from this form (no need to save first), and shows the corrected text."
+msgstr "Отправляет этот текст ИИ как статью, используя настройки подключения из этой формы (предварительно сохранять не нужно), и показывает исправленный текст."
+
+#: includes/settings.php:237
+msgid "You'll still be able to copy prompts for AI chats (ChatGPT, Gemini, etc.)."
+msgstr "Копирование промптов для ИИ-чатов (ChatGPT, Gemini и др.) останется доступным."
+
+#: includes/settings.php:327
+msgid "Disabled"
+msgstr "Отключено"

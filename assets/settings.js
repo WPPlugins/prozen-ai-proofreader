@@ -46,7 +46,7 @@
 		} );
 	}
 
-	// Model: ONE text field. The list from the server only offers clickable names.
+	// OpenAI-compatible model: ONE text field. The list from the server only offers clickable names.
 	var fetchBtn = $( 'prozen-aip-fetch-models' );
 	var modelInput = $( 'prozen-aip-model' );
 	var modelsBox = $( 'prozen-aip-models-list' );
@@ -137,5 +137,194 @@
 				fetchBtn.disabled = false;
 			} );
 		} );
+	}
+
+	// Backend switching logic.
+	var backendSelect = $( 'prozen-aip-ai-backend' );
+	var openaiFields = $( 'prozen-aip-openai-fields' );
+	var wpAiModelRow = $( 'prozen-aip-wp-ai-model-row' );
+	var schemaFields = $( 'prozen-aip-schema-fields' );
+	var wpAiModelSelect = $( 'prozen-aip-wp-ai-model' );
+	var backendHint = $( 'prozen-aip-backend-hint' );
+	var refreshModelsBtn = $( 'prozen-aip-refresh-models' );
+	var modelsStatus = $( 'prozen-aip-wp-ai-models-status' );
+
+	var providerModels = data.providerModels || {};
+	var activeProviders = data.activeProviders || {};
+
+	function updateBackendUI() {
+		var backend = backendSelect ? backendSelect.value : 'disabled';
+		// The structured output option applies to every backend except "disabled".
+		if ( schemaFields ) {
+			if ( backend === 'disabled' ) {
+				schemaFields.style.setProperty( 'display', 'none', 'important' );
+			} else {
+				schemaFields.style.removeProperty( 'display' );
+			}
+		}
+		if ( backend === 'disabled' ) {
+			// Hide everything AI-related.
+			if ( openaiFields ) {
+				openaiFields.style.setProperty( 'display', 'none', 'important' );
+			}
+			if ( wpAiModelRow ) {
+				wpAiModelRow.style.setProperty( 'display', 'none', 'important' );
+			}
+			if ( backendHint ) {
+				backendHint.textContent = i18n.disabled || 'AI is disabled.';
+			}
+		} else if ( backend === 'openai_compat' ) {
+			// Show OpenAI-compatible fields.
+			if ( openaiFields ) {
+				openaiFields.style.removeProperty( 'display' );
+			}
+			if ( wpAiModelRow ) {
+				wpAiModelRow.style.setProperty( 'display', 'none', 'important' );
+			}
+			if ( backendHint ) {
+				backendHint.textContent = '';
+			}
+		} else if ( activeProviders[ backend ] ) {
+			// WP AI Client provider selected.
+			if ( openaiFields ) {
+				openaiFields.style.setProperty( 'display', 'none', 'important' );
+			}
+			if ( wpAiModelRow ) {
+				wpAiModelRow.style.removeProperty( 'display' );
+			}
+			if ( backendHint ) {
+				var provider = activeProviders[ backend ];
+				backendHint.textContent = 'Using ' + ( provider.name || backend ) + ' via WordPress AI Client.';
+			}
+			populateProviderModels( backend );
+		} else {
+			// Fallback.
+			if ( openaiFields ) {
+				openaiFields.style.setProperty( 'display', 'none', 'important' );
+			}
+			if ( wpAiModelRow ) {
+				wpAiModelRow.style.setProperty( 'display', 'none', 'important' );
+			}
+			if ( backendHint ) {
+				backendHint.textContent = 'Unknown backend.';
+			}
+		}
+	}
+
+	function populateProviderModels( providerId ) {
+		if ( ! wpAiModelSelect ) {
+			return;
+		}
+		var models = providerModels[ providerId ] || [];
+		var current = wpAiModelSelect.value;
+		var options = '<option value="default">' + ( i18n.defaultModel || 'Default (provider default)' ) + '</option>';
+		if ( models.length ) {
+			models.forEach( function ( m ) {
+				options += '<option value="' + m + '">' + m + '</option>';
+			} );
+		}
+		wpAiModelSelect.innerHTML = options;
+		wpAiModelSelect.value = current;
+	}
+
+	function setModelsStatus( text, ok ) {
+		if ( modelsStatus ) {
+			modelsStatus.textContent = text;
+			modelsStatus.style.color = ok === undefined ? '' : ( ok ? '#007017' : '#b32d2e' );
+		}
+	}
+
+	// Refresh models via AJAX.
+	if ( refreshModelsBtn && backendSelect && window.wp && window.wp.apiFetch ) {
+		refreshModelsBtn.addEventListener( 'click', function () {
+			var providerId = backendSelect.value;
+			if ( ! providerId || providerId === 'disabled' || providerId === 'openai_compat' ) {
+				return;
+			}
+			setModelsStatus( i18n.loading );
+			refreshModelsBtn.disabled = true;
+			window.wp.apiFetch( {
+				path: data.providerModelsPath + '?provider=' + encodeURIComponent( providerId ),
+				method: 'GET',
+			} ).then( function ( result ) {
+				if ( result.models && result.models.length ) {
+					providerModels[ providerId ] = result.models;
+					populateProviderModels( providerId );
+					setModelsStatus( i18n.available + ' ' + result.models.length, true );
+				} else {
+					providerModels[ providerId ] = [];
+					populateProviderModels( providerId );
+					setModelsStatus( i18n.noModelsFound, false );
+				}
+			} ).catch( function ( error ) {
+				setModelsStatus( ( error && error.message ) ? error.message : i18n.failed, false );
+			} ).then( function () {
+				refreshModelsBtn.disabled = false;
+			} );
+		} );
+	}
+
+	// Proofreading test: sends the sample text with the values currently in the form.
+	var testBtn = $( 'prozen-aip-test-run' );
+	var testText = $( 'prozen-aip-test-text' );
+	var testResult = $( 'prozen-aip-test-result' );
+
+	function collectTestSettings( form ) {
+		var wanted = [ 'ai_backend', 'wp_ai_client_model', 'base_url', 'model', 'api_key', 'use_schema', 'timeout' ];
+		var out = {};
+		if ( ! form ) {
+			return out;
+		}
+		Array.prototype.forEach.call( form.elements, function ( el ) {
+			var m = el.name ? el.name.match( /^prozen_aip_settings\[(\w+)\]$/ ) : null;
+			if ( ! m || wanted.indexOf( m[ 1 ] ) === -1 ) {
+				return;
+			}
+			if ( el.type === 'checkbox' && ! el.checked ) {
+				return;
+			}
+			out[ m[ 1 ] ] = el.value;
+		} );
+		return out;
+	}
+
+	function showTestResult( ok, message ) {
+		testResult.textContent = ( ok ? i18n.testFixed : i18n.testError ) + ' ' + message;
+		testResult.style.color = ok ? '#007017' : '#b32d2e';
+	}
+
+	if ( testBtn && testText && testResult && window.wp && window.wp.apiFetch ) {
+		testBtn.addEventListener( 'click', function () {
+			testResult.textContent = i18n.testRunning;
+			testResult.style.color = '';
+			testBtn.disabled = true;
+			window.wp.apiFetch( {
+				path: data.testPath,
+				method: 'POST',
+				data: { text: testText.value, settings: collectTestSettings( testText.form ) },
+			} ).then( function ( result ) {
+				var message = result.fixed;
+				if ( ! result.found ) {
+					message += ' ' + i18n.testNoErrors;
+				} else if ( result.skipped ) {
+					message += ' ' + i18n.testSkipped.replace( '%d', result.skipped );
+				}
+				showTestResult( true, message );
+			} ).catch( function ( error ) {
+				showTestResult( false, ( error && error.message ) ? error.message : i18n.testFailed );
+			} ).then( function () {
+				testBtn.disabled = false;
+			} );
+		} );
+	}
+
+	if ( backendSelect ) {
+		backendSelect.addEventListener( 'change', updateBackendUI );
+	}
+	updateBackendUI();
+
+	// Initialize provider models select with current backend's models.
+	if ( data.currentBackend && data.currentBackend !== 'disabled' && data.currentBackend !== 'openai_compat' ) {
+		populateProviderModels( data.currentBackend );
 	}
 }() );

@@ -2,22 +2,22 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Prozen AI Proofreader 1.0.2\n"
+"Project-Id-Version: Prozen AI Proofreader 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/prozen-ai-proofreader\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-23T06:42:38+00:00\n"
+"POT-Creation-Date: 2026-12-04T18:35:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: prozen-ai-proofreader\n"
 
 #. Plugin Name of the plugin
 #: prozen-ai-proofreader.php
-#: includes/settings.php:171
-#: includes/settings.php:172
+#: includes/settings.php:186
+#: includes/settings.php:187
 msgid "Prozen AI Proofreader"
 msgstr ""
 
@@ -41,225 +41,341 @@ msgstr ""
 msgid "https://prozen.ru"
 msgstr ""
 
-#: includes/proofread.php:78
-msgid "API mode is not configured."
+#. translators: %s: AI provider identifier (e.g., openai, anthropic).
+#: includes/ai-client.php:96
+#: includes/ai-client.php:174
+#, php-format
+msgid "Provider \"%s\" is not configured."
+msgstr ""
+
+#: includes/ai-client.php:193
+msgid "The selected model does not support this kind of request. Choose another model in the plugin settings."
+msgstr ""
+
+#: includes/ai-client.php:253
+msgid "The AI returned an empty response. If the model uses long reasoning, try a different model or provider."
+msgstr ""
+
+#: includes/ai-client.php:292
+msgid "If this model does not support JSON output, choose another model in the plugin settings."
+msgstr ""
+
+#: includes/ai-client.php:308
+msgid "Provider parameter is required."
+msgstr ""
+
+#: includes/proofread.php:123
+msgid "The model did not answer in the required JSON format, so it probably does not support JSON output. Choose another model in the plugin settings."
+msgstr ""
+
+#: includes/proofread.php:139
+msgid "AI backend is disabled."
+msgstr ""
+
+#: includes/proofread.php:182
+msgid "OpenAI-compatible API is not configured."
 msgstr ""
 
 #. translators: %s: technical error message
-#: includes/proofread.php:127
-#: includes/proofread.php:185
+#: includes/proofread.php:244
+#: includes/proofread.php:328
 #, php-format
 msgid "Could not connect to the AI server: %s"
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: server message
-#: includes/proofread.php:141
+#: includes/proofread.php:267
 #, php-format
 msgid "The AI server returned HTTP %1$d. %2$s"
 msgstr ""
 
-#: includes/proofread.php:143
-msgid "If the server does not support structured output, turn it off in the plugin settings."
+#: includes/proofread.php:269
+msgid "The model or server may not support structured JSON output. Turn off \"Enforce JSON Schema\" in the plugin settings or choose another model."
 msgstr ""
 
-#: includes/proofread.php:150
+#: includes/proofread.php:286
 msgid "The AI server returned an empty answer."
 msgstr ""
 
-#: includes/proofread.php:169
+#: includes/proofread.php:312
 msgid "Enter the server address first."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/proofread.php:195
+#: includes/proofread.php:338
 #, php-format
 msgid "The AI server returned HTTP %d."
 msgstr ""
 
-#: includes/proofread.php:215
+#: includes/proofread.php:358
 msgid "The server answered but returned no models. You can still type a model name by hand."
 msgstr ""
 
 #. translators: %d: number of models
-#: includes/proofread.php:223
+#: includes/proofread.php:366
 #, php-format
 msgid "Found %d model."
 msgid_plural "Found %d models."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/proofread.php:255
+#: includes/proofread.php:398
+#: includes/proofread.php:575
 #: assets/editor.js:1233
 msgid "There is no text to check."
 msgstr ""
 
-#: includes/proofread.php:258
+#: includes/proofread.php:401
+#: includes/proofread.php:578
 msgid "The text part is too long."
 msgstr ""
 
-#: includes/settings.php:128
+#: includes/proofread.php:601
+msgid "The answer is not valid JSON. Choose another model in the plugin settings."
+msgstr ""
+
+#: includes/settings.php:141
 msgid "The server address is not a valid http(s) URL."
 msgstr ""
 
-#: includes/settings.php:204
+#: includes/settings.php:232
 msgid "Changing the general rules can make the AI miss errors or change your text. Edit them only if you know what you are doing. Continue?"
 msgstr ""
 
-#: includes/settings.php:205
+#: includes/settings.php:233
 msgid "Loading..."
 msgstr ""
 
-#: includes/settings.php:206
+#: includes/settings.php:234
 msgid "Available models:"
 msgstr ""
 
-#: includes/settings.php:207
+#: includes/settings.php:235
 msgid "Could not load the model list."
 msgstr ""
 
-#: includes/settings.php:231
-msgid "AI Prompt"
+#: includes/settings.php:236
+#: includes/settings.php:349
+msgid "Default (provider default)"
 msgstr ""
 
-#: includes/settings.php:232
-msgid "Instructions included with every proofreading request. Output formatting rules are added automatically."
+#: includes/settings.php:237
+msgid "You'll still be able to copy prompts for AI chats (ChatGPT, Gemini, etc.)."
 msgstr ""
 
-#: includes/settings.php:235
-msgid "General rules"
+#: includes/settings.php:238
+#: includes/settings.php:338
+msgid "OpenAI-compatible API (manual configuration below)"
 msgstr ""
 
 #: includes/settings.php:239
-msgid "Edit prompt"
+#: includes/settings.php:352
+msgid "Refresh models"
 msgstr ""
 
 #: includes/settings.php:240
-msgid "Restore default"
+msgid "No models found for this provider."
+msgstr ""
+
+#: includes/settings.php:241
+msgid "Checking..."
 msgstr ""
 
 #: includes/settings.php:242
+msgid "Fixed:"
+msgstr ""
+
+#: includes/settings.php:243
+msgid "Error:"
+msgstr ""
+
+#: includes/settings.php:244
+msgid "The test request failed."
+msgstr ""
+
+#: includes/settings.php:245
+msgid "(the model reported no errors)"
+msgstr ""
+
+#. translators: %d: number of fixes
+#: includes/settings.php:247
+#, php-format
+msgid "(%d fixes could not be applied)"
+msgstr ""
+
+#: includes/settings.php:271
+msgid "AI Prompt"
+msgstr ""
+
+#: includes/settings.php:272
+msgid "Instructions included with every proofreading request. Output formatting rules are added automatically."
+msgstr ""
+
+#: includes/settings.php:275
+msgid "General rules"
+msgstr ""
+
+#: includes/settings.php:279
+msgid "Edit prompt"
+msgstr ""
+
+#: includes/settings.php:280
+msgid "Restore default"
+msgstr ""
+
+#: includes/settings.php:282
 msgid "Locked by default. Keeping default rules allows future plugin updates to apply automatically."
 msgstr ""
 
-#: includes/settings.php:246
+#: includes/settings.php:286
 msgid "Language-specific rules"
 msgstr ""
 
-#: includes/settings.php:250
+#: includes/settings.php:290
 msgid "Template:"
 msgstr ""
 
-#: includes/settings.php:256
+#: includes/settings.php:296
 msgid "Apply template"
 msgstr ""
 
 #. translators: 1: site locale, 2: template name
-#: includes/settings.php:262
+#: includes/settings.php:302
 #, php-format
 msgid "Language-specific rules. Defaults to site language (%1$s: %2$s)."
 msgstr ""
 
-#: includes/settings.php:271
+#: includes/settings.php:311
 msgid "Protected words"
 msgstr ""
 
-#: includes/settings.php:274
+#: includes/settings.php:314
 msgid "One term per line (brand names, trademarks, acronyms). The AI will ignore them, and suggestions touching them are discarded."
 msgstr ""
 
-#: includes/settings.php:279
-msgid "API mode"
+#: includes/settings.php:319
+msgid "AI Backend"
 msgstr ""
 
-#: includes/settings.php:280
-msgid "Optional. Connect an OpenAI-compatible endpoint to check posts with one click. Manual mode is always available in the editor."
+#: includes/settings.php:320
+msgid "Choose how to connect to AI. WordPress AI Client uses providers configured at Settings → Connectors."
 msgstr ""
 
-#: includes/settings.php:284
-msgid "Server address"
-msgstr ""
-
-#: includes/settings.php:287
-msgid "Base URL of an OpenAI-compatible API (e.g. https://api.example.com/v1)."
-msgstr ""
-
-#: includes/settings.php:291
-msgid "API key"
-msgstr ""
-
-#: includes/settings.php:293
-msgid "Leave empty if not required"
-msgstr ""
-
-#: includes/settings.php:294
-msgid "Leave empty if your server does not require authentication. Clear this field to delete the key."
-msgstr ""
-
-#: includes/settings.php:298
-msgid "Model"
-msgstr ""
-
-#: includes/settings.php:302
-msgid "Get model list"
-msgstr ""
-
-#: includes/settings.php:306
-msgid "Model not in the server list, but will still be queried."
-msgstr ""
-
-#: includes/settings.php:307
-msgid "Model name (e.g. gpt-4o, llama3). Click \"Get model list\" to query your server."
-msgstr ""
-
-#: includes/settings.php:311
-msgid "Structured output"
-msgstr ""
-
-#: includes/settings.php:313
-msgid "Enable Structured Outputs (JSON Schema)"
-msgstr ""
-
-#: includes/settings.php:314
-msgid "Recommended. Disable if your model or server does not support response_format."
-msgstr ""
-
-#: includes/settings.php:318
-msgid "Part size (characters)"
-msgstr ""
-
-#: includes/settings.php:321
-msgid "Maximum length of each text chunk sent to the AI. Smaller chunks help prevent timeouts."
-msgstr ""
-
-#: includes/settings.php:325
-msgid "Request timeout"
+#: includes/settings.php:324
+msgid "Backend"
 msgstr ""
 
 #: includes/settings.php:327
+msgid "Disabled"
+msgstr ""
+
+#: includes/settings.php:346
+#: includes/settings.php:376
+msgid "Model"
+msgstr ""
+
+#: includes/settings.php:354
+msgid "Default lets the AI Client choose the best available model."
+msgstr ""
+
+#: includes/settings.php:362
+msgid "Server address"
+msgstr ""
+
+#: includes/settings.php:365
+msgid "Base URL of an OpenAI-compatible API (e.g. https://api.example.com/v1)."
+msgstr ""
+
+#: includes/settings.php:369
+msgid "API key"
+msgstr ""
+
+#: includes/settings.php:371
+msgid "Leave empty if not required"
+msgstr ""
+
+#: includes/settings.php:372
+msgid "Leave empty if your server does not require authentication."
+msgstr ""
+
+#: includes/settings.php:380
+msgid "Get model list"
+msgstr ""
+
+#: includes/settings.php:384
+msgid "Model not in the server list, but will still be queried."
+msgstr ""
+
+#: includes/settings.php:385
+msgid "Model name (e.g. gpt-4o, llama3). Click \"Get model list\" to query your server."
+msgstr ""
+
+#: includes/settings.php:389
+msgid "Request timeout"
+msgstr ""
+
+#: includes/settings.php:391
 msgid "seconds"
 msgstr ""
 
-#: includes/settings.php:328
+#: includes/settings.php:392
 msgid "Maximum time to wait for a response from the AI server."
 msgstr ""
 
-#: includes/settings.php:330
+#: includes/settings.php:394
 msgid "Extend PHP execution time limit"
 msgstr ""
 
-#: includes/settings.php:332
+#: includes/settings.php:396
 msgid "Enable if your hosting cuts off long requests before the AI answers."
 msgstr ""
 
-#: includes/settings.php:337
+#: includes/settings.php:403
+msgid "Part size (characters)"
+msgstr ""
+
+#: includes/settings.php:406
+msgid "Maximum length of each text chunk sent to the AI. Smaller chunks help prevent timeouts."
+msgstr ""
+
+#: includes/settings.php:410
+msgid "Structured output"
+msgstr ""
+
+#: includes/settings.php:412
+msgid "Enforce JSON Schema (structured outputs)"
+msgstr ""
+
+#: includes/settings.php:413
+msgid "Enforces strict output structure via response_format. Disable if unsupported by your model or server — JSON will be requested in the prompt instead (WP AI Client does this automatically). Models unable to output JSON are not supported."
+msgstr ""
+
+#: includes/settings.php:417
+msgid "Proofreading test"
+msgstr ""
+
+#. translators: This sample text contains intentional spelling and grammar errors to test the proofreader. Please include similar natural typos and mistakes in your translation.
+#: includes/settings.php:421
+msgid "Pleas click the buton to chek how the modle fixs erors."
+msgstr ""
+
+#: includes/settings.php:424
+msgid "Run test"
+msgstr ""
+
+#: includes/settings.php:427
+msgid "Sends this text to the AI as an article, using the connection settings from this form (no need to save first), and shows the corrected text."
+msgstr ""
+
+#: includes/settings.php:432
 msgid "Third-party Gutenberg blocks"
 msgstr ""
 
-#: includes/settings.php:340
+#: includes/settings.php:435
 msgid "Extra block attributes"
 msgstr ""
 
-#: includes/settings.php:343
+#: includes/settings.php:438
 msgid "Specify text attributes for custom blocks. Format: block-name: attribute1, attribute2 (one per line)."
 msgstr ""
 
@@ -397,201 +513,201 @@ msgid "No errors found."
 msgstr ""
 
 #. translators: 1: chunk number, 2: error message
-#: assets/editor.js:1256
+#: assets/editor.js:1267
 #, js-format
 msgid "Part %1$d failed: %2$s"
 msgstr ""
 
-#: assets/editor.js:1258
+#: assets/editor.js:1269
 msgid "Check stopped."
 msgstr ""
 
-#: assets/editor.js:1264
+#: assets/editor.js:1275
 msgid "Cancelled."
 msgstr ""
 
 #. translators: %s: technical error message
-#: assets/editor.js:1286
+#: assets/editor.js:1297
 #, js-format
 msgid "Could not read the response: %s"
 msgstr ""
 
-#: assets/editor.js:1313
+#: assets/editor.js:1324
 msgid "Could not find the excerpt field."
 msgstr ""
 
-#: assets/editor.js:1341
+#: assets/editor.js:1352
 msgid "Could not find the title field."
 msgstr ""
 
-#: assets/editor.js:1364
+#: assets/editor.js:1375
 msgid "Title no longer exists."
 msgstr ""
 
-#: assets/editor.js:1365
+#: assets/editor.js:1376
 msgid "Excerpt no longer exists."
 msgstr ""
 
-#: assets/editor.js:1365
+#: assets/editor.js:1376
 msgid "Block no longer exists."
 msgstr ""
 
-#: assets/editor.js:1372
+#: assets/editor.js:1383
 msgid "Title modified. Please re-run the check."
 msgstr ""
 
-#: assets/editor.js:1373
+#: assets/editor.js:1384
 msgid "Excerpt modified. Please re-run the check."
 msgstr ""
 
-#: assets/editor.js:1373
+#: assets/editor.js:1384
 msgid "Block modified. Please re-run the check."
 msgstr ""
 
-#: assets/editor.js:1447
+#: assets/editor.js:1458
 #, js-format
 msgid "Applied %1$d fixes (%2$d failed). Use Undo to revert."
 msgstr ""
 
-#: assets/editor.js:1449
+#: assets/editor.js:1460
 #, js-format
 msgid "Applied %d fixes. Use Undo to revert."
 msgstr ""
 
 #. translators: %d: number of failed fixes
-#: assets/editor.js:1452
+#: assets/editor.js:1463
 #, js-format
 msgid "No fixes applied (%d failed)."
 msgstr ""
 
-#: assets/editor.js:1454
+#: assets/editor.js:1465
 msgid "No fixes applied."
 msgstr ""
 
-#: assets/editor.js:1469
+#: assets/editor.js:1480
 msgid "Could not undo: the text changed after applying."
 msgstr ""
 
-#: assets/editor.js:1485
+#: assets/editor.js:1496
 msgid "Last changes undone."
 msgstr ""
 
-#: assets/editor.js:1502
+#: assets/editor.js:1513
 msgid "Title"
 msgstr ""
 
-#: assets/editor.js:1503
+#: assets/editor.js:1514
 msgid "Excerpt"
 msgstr ""
 
-#: assets/editor.js:1508
+#: assets/editor.js:1519
 msgid "(delete)"
 msgstr ""
 
-#: assets/editor.js:1515
+#: assets/editor.js:1526
 msgid "Applied"
 msgstr ""
 
-#: assets/editor.js:1523
+#: assets/editor.js:1534
 msgid "Apply this fix"
 msgstr ""
 
-#: assets/editor.js:1529
+#: assets/editor.js:1540
 msgid "Show in the editor"
 msgstr ""
 
-#: assets/editor.js:1549
+#: assets/editor.js:1560
 msgid "1. Check text"
 msgstr ""
 
-#: assets/editor.js:1551
+#: assets/editor.js:1562
 msgid "Check via API"
 msgstr ""
 
-#: assets/editor.js:1552
+#: assets/editor.js:1563
 msgid "Copy for AI chat"
 msgstr ""
 
 #. translators: 1: current part number, 2: total parts count
-#: assets/editor.js:1556
+#: assets/editor.js:1567
 #, js-format
 msgid "Checking part %1$d of %2$d…"
 msgstr ""
 
-#: assets/editor.js:1557
+#: assets/editor.js:1568
 msgid "Cancel"
 msgstr ""
 
-#: assets/editor.js:1560
+#: assets/editor.js:1571
 msgid "Paste AI response"
 msgstr ""
 
-#: assets/editor.js:1562
+#: assets/editor.js:1573
 msgid "Review fixes"
 msgstr ""
 
 #. translators: 1: number of text blocks, 2: total characters count
-#: assets/editor.js:1568
+#: assets/editor.js:1579
 #, js-format
 msgid "Text blocks: %1$d (%2$d characters)"
 msgstr ""
 
 #. translators: %s: comma-separated list of checked fields (title, excerpt)
-#: assets/editor.js:1571
+#: assets/editor.js:1582
 #, js-format
 msgid "Also checked: %s."
 msgstr ""
 
-#: assets/editor.js:1572
+#: assets/editor.js:1583
 msgid "title"
 msgstr ""
 
-#: assets/editor.js:1573
+#: assets/editor.js:1584
 msgid "excerpt"
 msgstr ""
 
-#: assets/editor.js:1577
+#: assets/editor.js:1588
 msgid "Not checked: "
 msgstr ""
 
 #. translators: 1: block name, 2: count of blocks, 3: reason why skipped
-#: assets/editor.js:1579
+#: assets/editor.js:1590
 #, js-format
 msgid "%1$s ×%2$d (%3$s)"
 msgstr ""
 
-#: assets/editor.js:1580
+#: assets/editor.js:1591
 msgid "All text blocks included."
 msgstr ""
 
-#: assets/editor.js:1583
+#: assets/editor.js:1594
 msgid "2. Suggestions"
 msgstr ""
 
-#: assets/editor.js:1586
+#: assets/editor.js:1597
 msgid "Run a check to see suggestions."
 msgstr ""
 
 #. translators: %d: number of selected fixes
-#: assets/editor.js:1590
+#: assets/editor.js:1601
 #, js-format
 msgid "Apply selected (%d)"
 msgstr ""
 
-#: assets/editor.js:1591
+#: assets/editor.js:1602
 msgid "Undo the last applied fixes"
 msgstr ""
 
-#: assets/editor.js:1591
+#: assets/editor.js:1602
 msgid "Undo"
 msgstr ""
 
 #. translators: 1: plugin version, 2: build date/time
-#: assets/editor.js:1596
+#: assets/editor.js:1607
 #, js-format
 msgid "Version %1$s (build %2$s)"
 msgstr ""
 
-#: assets/editor.js:1597
+#: assets/editor.js:1608
 msgid "Open settings"
 msgstr ""

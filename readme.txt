@@ -4,7 +4,7 @@ Tags: proofreading, spellcheck, grammar, ai, gutenberg
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,9 @@ Your post content can be in any language. The prompt is provided in English beca
 
 == Changelog ==
 
+= 1.1.0 =
+* Added: support for WordPress AI Providers introduced in WordPress 7.0.
+
 = 1.0.2 =
 * Added: proofreading of the post title and excerpt, including jump-to-fix navigation and automatic opening of the Excerpt panel.
 * Added: an Undo button that reverts the last applied batch of fixes.
@@ -126,6 +129,9 @@ Your post content can be in any language. The prompt is provided in English beca
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Added native support for WordPress 7.0 AI Providers! Existing built-in OpenAI-compatible API configurations continue to work without changes.
 
 = 1.0.0 =
 Initial release.
